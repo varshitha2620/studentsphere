@@ -1,4 +1,4 @@
-const AI_API_BASE = 'http://localhost:5000/api';
+const AI_API_BASE = 'https://studentsphere-api-0wni.onrender.com';
 
 // 1. One-Click "Auto-Plan My Week"
 async function autoPlanMyWeek(btnElement) {
