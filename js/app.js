@@ -1,6 +1,5 @@
 // js/app.js
-const API_BASE = 'https://studentsphere-api-0wni.onrender.com';
-
+const API_BASE = 'https://studentsphere-api-0wni.onrender.com/api';
 function renderSidebar() {
   const sidebar = document.getElementById('sidebar');
   if (!sidebar) return;
