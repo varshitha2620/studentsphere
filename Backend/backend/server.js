@@ -51,6 +51,38 @@ app.post('/api/auth/login', async (req, res) => {
     const [rows] = await db.query('SELECT * FROM Users WHERE email = ?', [email]);
     if (rows.length === 0) {
       return res.status(401).json({ error: 'Invalid email or password.' });
+      // Reset Password -> POST /api/auth/reset-password
+app.post('/api/auth/reset-password', async (req, res) => {
+  try {
+    const { email, department, newPassword } = req.body;
+    if (!email || !department || !newPassword) {
+      return res.status(400).json({ error: 'Email, department, and new password are required.' });
+    }
+
+    const [rows] = await db.query(
+      'SELECT user_id FROM Users WHERE email = ? AND department = ?',
+      [email.trim(), department.trim()]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'No account found matching that email and department.' });
+    }
+
+    const hashedPassword = typeof bcrypt !== 'undefined'
+      ? await bcrypt.hash(newPassword, 10)
+      : newPassword;
+
+    await db.query(
+      'UPDATE Users SET password = ? WHERE user_id = ?',
+      [hashedPassword, rows[0].user_id]
+    );
+
+    res.json({ message: 'Password updated successfully! You can now sign in.' });
+  } catch (err) {
+    console.error('Reset password error:', err);
+    res.status(500).json({ error: 'Failed to reset password.' });
+  }
+});
     }
 
     const user = rows[0];

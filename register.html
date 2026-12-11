@@ -29,6 +29,9 @@
             <button type="button" class="toggle-password" onclick="togglePassword('loginPassword', this)">Show</button>
           </div>
         </div>
+        <div style="text-align:right; margin:-6px 0 12px;">
+          <a href="#" id="showResetLink" style="font-size:0.82rem;">Forgot password?</a>
+        </div>
         <button type="submit" class="btn" style="width:100%; margin-top:6px;">Sign In &rarr;</button>
         <p class="switch">Don't have an account? <a href="#" id="showRegisterLink">Create Account</a></p>
       </form>
@@ -74,6 +77,38 @@
         </div>
         <button type="submit" class="btn" style="width:100%; margin-top:6px;">Create Account</button>
         <p class="switch">Already registered? <a href="#" id="showLoginLink">Sign in</a></p>
+      </form>
+
+      <!-- Reset Password Form (Hidden until "Forgot password?" is clicked) -->
+      <form id="resetForm" novalidate style="display:none;">
+        <div class="field">
+          <label for="resetEmail">Registered Email Address</label>
+          <input type="email" id="resetEmail" placeholder="you@college.edu" required />
+        </div>
+        <div class="field">
+          <label for="resetDepartment">Registered Department</label>
+          <select id="resetDepartment" required>
+            <option value="">Select department</option>
+            <option>Information Science &amp; Engineering</option>
+            <option>Computer Science &amp; Engineering</option>
+            <option>Electronics &amp; Communication</option>
+            <option>Mechanical Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newPassword">New Strong Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="newPassword" placeholder="Min 12 characters" minlength="12" required autocomplete="new-password" />
+            <button type="button" class="toggle-password" onclick="togglePassword('newPassword', this)">Show</button>
+          </div>
+          <small style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+            Must include 12+ chars, uppercase, lowercase, number &amp; special character (@, #, $, !).
+          </small>
+        </div>
+        <button type="submit" class="btn" style="width:100%; margin-top:6px;">Reset Password</button>
+        <p class="switch">Remembered it? <a href="#" id="backToLoginLink">Back to Sign in</a></p>
       </form>
     </div>
   </div>
