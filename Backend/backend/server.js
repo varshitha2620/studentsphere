@@ -51,7 +51,21 @@ app.post('/api/auth/login', async (req, res) => {
     const [rows] = await db.query('SELECT * FROM Users WHERE email = ?', [email]);
     if (rows.length === 0) {
       return res.status(401).json({ error: 'Invalid email or password.' });
-      // Reset Password -> POST /api/auth/reset-password
+    }
+
+    const user = rows[0];
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const { password_hash, ...safeUser } = user;
+    res.json({ message: 'Login successful', user: safeUser });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post('/api/auth/reset-password', async (req, res) => {
   try {
     const { email, department, newPassword } = req.body;
@@ -68,33 +82,17 @@ app.post('/api/auth/reset-password', async (req, res) => {
       return res.status(404).json({ error: 'No account found matching that email and department.' });
     }
 
-    const hashedPassword = typeof bcrypt !== 'undefined'
-      ? await bcrypt.hash(newPassword, 10)
-      : newPassword;
+    const password_hash = await bcrypt.hash(newPassword, 10);
 
     await db.query(
-      'UPDATE Users SET password = ? WHERE user_id = ?',
-      [hashedPassword, rows[0].user_id]
+      'UPDATE Users SET password_hash = ? WHERE user_id = ?',
+      [password_hash, rows[0].user_id]
     );
 
     res.json({ message: 'Password updated successfully! You can now sign in.' });
   } catch (err) {
     console.error('Reset password error:', err);
     res.status(500).json({ error: 'Failed to reset password.' });
-  }
-});
-    }
-
-    const user = rows[0];
-    const isMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isMatch) {
-      return res.status(401).json({ error: 'Invalid email or password.' });
-    }
-
-    const { password_hash, ...safeUser } = user;
-    res.json({ message: 'Login successful', user: safeUser });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
   }
 });
 
@@ -353,7 +351,6 @@ async function generateFastAI(prompt, systemInstruction = '', jsonMode = false) 
 
   for (const modelName of models) {
     try {
-      // Enforce a strict 3.5-second timeout per model so UI never hangs on "Thinking..."
       const aiPromise = ai.models.generateContent({
         model: modelName,
         contents: prompt,
@@ -386,7 +383,6 @@ app.post('/api/ai/chat', async (req, res) => {
       return res.status(400).json({ error: 'Message is required.' });
     }
 
-    // Fetch all MySQL profile context in parallel (~20ms)
     let user = {}, subjects = [], assignments = [], skills = [], internships = [], schedules = [];
     try {
       const uid = user_id || 1;
@@ -420,12 +416,12 @@ app.post('/api/ai/chat', async (req, res) => {
       Give direct, concise, practical answers in under 120 words unless asked for detailed steps.
 
       Student Profile:
-      - Name: ${user?.name || 'Student'}
-      - Department: ${user?.department || 'Engineering'} (Semester ${user?.semester || 'N/A'})
-      - Enrolled Subjects: ${subjects.map(s => s.subject_name).join(', ') || 'None added yet'}
-      - Pending Assignments: ${assignments.map(a => `${a.title} (Due: ${new Date(a.due_date).toLocaleDateString()})`).join(', ') || 'None'}
-      - Tracked Technical Skills: ${skills.map(s => `${s.skill_name} (${s.proficiency_level}%)`).join(', ') || 'None'}
-      - Internship Applications: ${internships.map(i => `${i.role} at ${i.company_name} [${i.application_status}]`).join(', ') || 'None'}
+- Name: ${user?.name || 'Student'}
+- Department: ${user?.department || 'Engineering'} (Semester ${user?.semester || 'N/A'})
+- Enrolled Subjects: ${subjects.map(s => s.subject_name).join(', ') || 'None added yet'}
+- Pending Assignments: ${assignments.map(a => `${a.title} (Due: ${new Date(a.due_date).toLocaleDateString()})`).join(', ') || 'None'}
+- Tracked Technical Skills: ${skills.map(s => `${s.skill_name} (${s.proficiency_level}%)`).join(', ') || 'None'}
+- Internship Applications: ${internships.map(i => `${i.role} at ${i.company_name} [${i.application_status}]`).join(', ') || 'None'}
     `;
 
     const replyText = await generateFastAI(message, systemContext, false);
@@ -433,7 +429,6 @@ app.post('/api/ai/chat', async (req, res) => {
       return res.json({ reply: replyText });
     }
 
-    // Question-aware instant MySQL response if Gemini free-tier is overloaded (503)
     const q = message.toLowerCase();
 
     if (q.includes('task') || q.includes('assignment') || q.includes('pending') || q.includes('due')) {
@@ -479,7 +474,6 @@ app.post('/api/ai/chat', async (req, res) => {
       });
     }
 
-    // General overview for any other prompt
     return res.json({
       reply: `Here is your current StudentSphere status:\n\n• Subjects Enrolled: ${subjects.length}\n• Pending Assignments: ${assignments.length}${assignments[0] ? ` (Next: ${assignments[0].title})` : ''}\n• Lowest Skill to Boost: ${skills[0] ? `${skills[0].skill_name} (${skills[0].proficiency_level}%)` : 'None tracked'}\n• Active Internships: ${internships.length}\n\nAsk me specifically about your pending tasks, skills, study schedule, or internships!`
     });
@@ -493,7 +487,6 @@ app.post('/api/ai/chat', async (req, res) => {
 // 8. AI AUTOMATION & CAREER INTELLIGENCE ROUTES
 // ==========================================
 
-// A. One-Click "Auto-Plan My Week" -> Generates & inserts study blocks into Study_Schedule
 app.post('/api/ai/auto-plan', async (req, res) => {
   try {
     const uid = req.body.user_id || 1;
@@ -547,7 +540,6 @@ app.post('/api/ai/auto-plan', async (req, res) => {
   }
 });
 
-// B. AI Tailored Cover Letter Generator for an Internship
 app.post('/api/ai/cover-letter', async (req, res) => {
   try {
     const { user_id, company_name, role } = req.body;
@@ -580,7 +572,6 @@ app.post('/api/ai/cover-letter', async (req, res) => {
   }
 });
 
-// C. Smart "Skill Gap vs. Internship" Readiness Score
 app.post('/api/ai/readiness', async (req, res) => {
   try {
     const { user_id, company_name, role } = req.body;
