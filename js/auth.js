@@ -12,8 +12,43 @@ function togglePassword(inputId, btn) {
   }
 }
 
-// Registration Handler -> POST /api/auth/register
 const registerForm = document.getElementById('registerForm');
+const loginForm = document.getElementById('loginForm');
+const authHeading = document.getElementById('authHeading');
+const authTag = document.getElementById('authTag');
+
+function switchAuthMode(mode) {
+  if (!registerForm || !loginForm) return;
+  if (mode === 'register') {
+    loginForm.style.display = 'none';
+    registerForm.style.display = 'block';
+    if (authHeading) authHeading.textContent = 'Create Account';
+    if (authTag) authTag.textContent = 'Organize academics, skills & internships in one place';
+  } else {
+    registerForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    if (authHeading) authHeading.textContent = 'Sign In';
+    if (authTag) authTag.textContent = 'Access your StudentSphere workspace';
+  }
+}
+
+const showRegisterLink = document.getElementById('showRegisterLink');
+if (showRegisterLink) {
+  showRegisterLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    switchAuthMode('register');
+  });
+}
+
+const showLoginLink = document.getElementById('showLoginLink');
+if (showLoginLink) {
+  showLoginLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    switchAuthMode('login');
+  });
+}
+
+// Registration Handler -> POST /api/auth/register
 if (registerForm) {
   registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -44,21 +79,35 @@ if (registerForm) {
       if (!res.ok) {
         return showMessage('msg', data.error || 'Registration failed.', 'error');
       }
-      showMessage('msg', 'Account created in MySQL! Redirecting to login...', 'success');
-      setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+
+      // If backend returns the created user, log in immediately; otherwise switch to Sign In form
+      const createdUser = data.user || (data.user_id || data.id ? {
+        user_id: data.user_id || data.id,
+        name,
+        email,
+        department
+      } : null);
+
+      if (createdUser && createdUser.user_id) {
+        localStorage.setItem('currentUser', JSON.stringify(createdUser));
+        window.location.href = 'dashboard.html';
+      } else {
+        showMessage('msg', 'Account created! Please sign in below.', 'success');
+        document.getElementById('loginEmail').value = email;
+        switchAuthMode('login');
+      }
     } catch (err) {
-      showMessage('msg', 'Cannot connect to backend server on port 5000.', 'error');
+      showMessage('msg', 'Cannot connect to backend server.', 'error');
     }
   });
 }
 
 // Login Handler -> POST /api/auth/login
-const loginForm = document.getElementById('loginForm');
 if (loginForm) {
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
 
     if (!email || !password) {
       return showMessage('msg', 'Please enter your email and password.', 'error');
@@ -77,7 +126,7 @@ if (loginForm) {
       localStorage.setItem('currentUser', JSON.stringify(data.user));
       window.location.href = 'dashboard.html';
     } catch (err) {
-      showMessage('msg', 'Cannot connect to backend server on port 5000.', 'error');
+      showMessage('msg', 'Cannot connect to backend server.', 'error');
     }
   });
 }
