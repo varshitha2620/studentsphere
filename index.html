@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#29251d">
+  <title>StudentSphere — Student Life &amp; Career Management</title>
+  <style>
+    :root {
+      --ink: #29251d;
+      --ink-deep: #1d1a15;
+      --ink-soft: #3a382b;
+      --pink: #c3a47b;
+      --pink-bright: #dbc39c;
+      --text: #eee2ca;
+      --muted: #c5b79e;
+      --periwinkle: #b7976c;
+      --sage: #89946f;
+      --clay: #a96346;
+      --moss: #5f684f;
+      --paper: #eadfc7;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, serif;
+      --ease: cubic-bezier(.2, .78, .2, 1);
+      --mx: 0px;
+      --my: 0px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: var(--ink);
+    }
+
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--text);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a, input, select { font: inherit; }
+    button { color: inherit; }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 49% 84%, rgba(117, 102, 71, .24), transparent 34%),
+        radial-gradient(circle at 14% 4%, rgba(100, 112, 77, .16), transparent 28%),
+        linear-gradient(180deg, #343025 0%, var(--ink) 48%, #211e18 100%);
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      z-index: 30;
+      inset: 0;
+      pointer-events: none;
+      opacity: .14;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 26px 3.2vw;
+      pointer-events: none;
+    }
+
+    .brand {
+      color: var(--pink);
+      font-size: clamp(24px, 2.2vw, 32px);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: 1;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .icon-button, .ticket-button, .close-button, .pill, .book-card {
+      border: 0;
+      outline: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-button, .ticket-button {
+      height: 48px;
+      border: 1px solid rgba(61, 49, 35, .18);
+      background: var(--paper);
+      color: #30291f;
+      box-shadow: 0 8px 26px rgba(28, 22, 14, .16);
+      transition: transform 240ms var(--ease), background-color 240ms ease;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 48px;
+      place-items: center;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .menu-glyph {
+      position: relative;
+      width: 14px;
+      height: 10px;
+    }
+
+    .menu-glyph::before, .menu-glyph::after {
+      content: "";
+      position: absolute;
+      left: 1px;
+      width: 12px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 300ms var(--ease), top 300ms var(--ease);
+    }
+
+    .menu-glyph::before { top: 2px; }
+    .menu-glyph::after { top: 7px; }
+    [data-menu="open"] .menu-glyph::before { top: 5px; transform: rotate(45deg); }
+    [data-menu="open"] .menu-glyph::after { top: 5px; transform: rotate(-45deg); }
+
+    .ticket-button {
+      display: inline-grid;
+      min-width: 150px;
+      padding: 0 24px;
+      place-items: center;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .icon-button:hover, .ticket-button:hover {
+      transform: translateY(-3px);
+      background: #f7edd9;
+    }
+
+    .hero-word {
+      position: absolute;
+      z-index: 1;
+      top: 11vh;
+      left: 50%;
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(130px, 19vw, 290px);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .84;
+      white-space: nowrap;
+      transform: translate3d(calc(-50% + var(--mx) * -.12), calc(var(--my) * -.12), 0);
+      transition: opacity 700ms ease, filter 700ms ease, transform 900ms var(--ease);
+      user-select: none;
+    }
+
+    .gallery {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      perspective: 1400px;
+    }
+
+    .book-card {
+      --hover-y: 0px;
+      --local-x: 0px;
+      --local-y: 0px;
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      aspect-ratio: .672 / 1;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform: translate3d(calc(-50% + var(--local-x)), calc(var(--hover-y) + var(--local-y)), 0)
+        rotate(var(--r)) rotateY(var(--yaw));
+      transform-style: preserve-3d;
+      transition: left 1100ms var(--ease), top 1100ms var(--ease), width 1100ms var(--ease),
+        opacity 500ms ease, filter 500ms ease, transform 520ms var(--ease);
+    }
+
+    .book-card[data-book="academics"] {
+      --x: 23.2%;
+      --y: 40.5%;
+      --w: min(29vw, 410px);
+      --r: -8deg;
+      --yaw: -7deg;
+      z-index: 1;
+    }
+
+    .book-card[data-book="dashboard"] {
+      --x: 50%;
+      --y: 32.2%;
+      --w: min(31.5vw, 445px);
+      --r: .8deg;
+      --yaw: -3deg;
+      z-index: 3;
+    }
+
+    .book-card[data-book="career"] {
+      --x: 77%;
+      --y: 42%;
+      --w: min(29vw, 410px);
+      --r: 8deg;
+      --yaw: 7deg;
+      z-index: 2;
+    }
+
+    .book-card:hover { --hover-y: -28px; z-index: 8; }
+
+    .book {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 800ms var(--ease);
+    }
+
+    .book-card:hover .book { transform: scale(1.035) rotateX(-1.5deg); }
+
+    .book-back, .page-block, .page-fan, .front-cover, .book-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 3px 7px 7px 3px;
+    }
+
+    .book-shadow {
+      z-index: -2;
+      inset: 5% -4% -2% 4%;
+      border-radius: 12px;
+      background: rgba(24, 18, 10, .7);
+      filter: blur(22px);
+      opacity: .72;
+      transform: translate3d(18px, 28px, -60px);
+    }
+
+    .book-back {
+      z-index: 0;
+      background: var(--cover-color);
+      box-shadow: 0 18px 30px rgba(24, 18, 10, .4);
+      transform: translate3d(7px, 1px, -26px);
+    }
+
+    .page-block {
+      z-index: 1;
+      inset: 1.7% 1.4% 1.7% 3.8%;
+      border: 1px solid rgba(84, 68, 45, .25);
+      border-radius: 2px 5px 5px 2px;
+      background: repeating-linear-gradient(0deg, rgba(105, 86, 58, .14) 0, rgba(105, 86, 58, .14) 1px, transparent 1px, transparent 2.8px),
+        linear-gradient(90deg, #cfc1a4 0%, #f2e8d2 14%, #e7dac0 87%, #cbb894 100%);
+      transform: translate3d(7px, 1px, -12px);
+    }
+
+    .page-fan { z-index: 2; inset: 2.4% 2% 2.4% 4.3%; pointer-events: none; transform-style: preserve-3d; }
+    .page-fan i {
+      position: absolute;
+      inset: 0;
+      display: block;
+      border: 1px solid rgba(102, 83, 55, .22);
+      border-radius: 2px 5px 5px 2px;
+      background: linear-gradient(90deg, rgba(116, 91, 56, .22), transparent 9%),
+        repeating-linear-gradient(0deg, #f0e6d0 0, #f0e6d0 2px, #e6d8ba 2px, #e6d8ba 3px);
+      opacity: 0;
+      transform-origin: 1.5% center;
+      transition: opacity 500ms ease, transform 1200ms var(--ease);
+    }
+
+    .front-cover {
+      z-index: 3;
+      overflow: hidden;
+      border: 1px solid rgba(238, 224, 194, .22);
+      background: var(--cover-gradient);
+      box-shadow: 0 25px 38px rgba(24, 18, 10, .4), inset -12px 0 18px rgba(0, 0, 0, .22), inset 4px 0 9px rgba(255, 255, 255, .14);
+      transform: translate3d(0, 0, 12px);
+      transform-origin: 1.5% center;
+      transition: transform 1200ms var(--ease), box-shadow 600ms ease;
+    }
+
+    .front-cover::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      top: 0; bottom: 0; left: 0;
+      width: 5.5%;
+      background: linear-gradient(90deg, rgba(0, 0, 0, .38), rgba(255, 255, 255, .1) 35%, rgba(0, 0, 0, .15) 75%, transparent);
+      mix-blend-mode: multiply;
+    }
+
+    .cover-copy {
+      position: absolute;
+      z-index: 2;
+      inset: 7% 8% 6.5%;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      color: var(--paper);
+      text-align: center;
+    }
+
+    .cover-kicker {
+      font-size: clamp(9px, .75vw, 11px);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      opacity: .85;
+    }
+
+    .cover-title {
+      margin-top: 4%;
+      font-size: clamp(32px, 3.8vw, 56px);
+      font-weight: 600;
+      letter-spacing: -.045em;
+      line-height: .95;
+    }
+
+    .cover-subtitle {
+      margin-top: 4%;
+      font-size: clamp(11px, 1vw, 15px);
+      font-style: italic;
+      opacity: .9;
+    }
+
+    .cover-emblem {
+      align-self: center;
+      margin: 0 auto;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 1px solid rgba(234, 223, 199, .35);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .cover-footer {
+      align-self: end;
+      padding-top: 4%;
+      border-top: 1px solid rgba(234, 223, 199, .35);
+      font-size: clamp(8px, .65vw, 10px);
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .open-badge {
+      position: absolute;
+      z-index: 6;
+      top: 48%;
+      left: 50%;
+      display: grid;
+      width: 94px;
+      height: 66px;
+      place-items: center;
+      color: #312a21;
+      background: #efe3ca;
+      clip-path: polygon(3% 22%, 10% 8%, 25% 7%, 38% 1%, 51% 6%, 66% 2%, 77% 10%, 92% 11%, 96% 26%, 100% 39%, 95% 52%, 99% 67%, 88% 79%, 83% 93%, 68% 94%, 55% 100%, 42% 94%, 27% 98%, 17% 88%, 4% 84%, 5% 69%, 0 57%, 5% 43%, 1% 34%);
+      font-size: 11px;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: .12em;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.76) rotate(-3deg);
+      transition: opacity 260ms ease, transform 420ms var(--ease);
+      pointer-events: none;
+    }
+
+    .book-card:hover .open-badge { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+
+    /* Detail View */
+    .detail-panel {
+      position: absolute;
+      z-index: 12;
+      top: 14.5%;
+      right: 4.5%;
+      width: min(47.5%, 650px);
+      opacity: 0;
+      transition: opacity 520ms ease 280ms;
+      pointer-events: none;
+    }
+
+    .detail-title {
+      margin: 0 0 20px;
+      color: var(--pink);
+      font-size: clamp(48px, 5.4vw, 78px);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: -.05em;
+      line-height: .96;
+    }
+
+    .detail-description {
+      max-width: 600px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.25vw, 17px);
+      line-height: 1.65;
+    }
+
+    .doc-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(220, 200, 164, .2);
+    }
+
+    .doc-label {
+      margin: 0 0 14px;
+      color: var(--pink);
+      font-size: 12px;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .doc-steps {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: guide-step;
+    }
+
+    .doc-steps li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      counter-increment: guide-step;
+    }
+
+    .doc-steps li::before {
+      content: counter(guide-step, decimal-leading-zero);
+      color: rgba(231, 184, 185, .7);
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    .doc-step-copy strong { display: block; color: #e8dcc4; font-size: 15px; font-style: italic; }
+    .doc-step-copy span { color: var(--muted); font-size: 14px; }
+
+    .bottom-dock {
+      position: fixed;
+      z-index: 24;
+      right: 4.5%;
+      bottom: 28px;
+      width: min(47.5%, 650px);
+    }
+
+    .action-rail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid rgba(238, 226, 202, .12);
+      border-radius: 32px;
+      background: rgba(64, 58, 43, .9);
+      backdrop-filter: blur(12px);
+    }
+
+    .pill {
+      display: inline-flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 0 18px;
+      border-radius: 24px;
+      background: var(--periwinkle);
+      color: #2e261d;
+      cursor: pointer;
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 220ms var(--ease), filter 220ms ease;
+    }
+
+    .pill.primary-launch { background: var(--paper); }
+    .pill:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+    .close-button {
+      position: absolute;
+      z-index: 52;
+      top: 30px;
+      left: 50%;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .26);
+      border-radius: 50%;
+      background: rgba(42, 37, 28, .4);
+      color: var(--paper);
+      cursor: pointer;
+      font-size: 27px;
+      opacity: 0;
+      transform: translate3d(-50%, -18px, 0) rotate(-45deg);
+      transition: opacity 400ms ease, transform 620ms var(--ease);
+      pointer-events: none;
+    }
+
+    [data-mode="detail"] .hero-word { opacity: 0; filter: blur(16px); }
+    [data-mode="detail"] .book-card:not(.selected) { opacity: 0; pointer-events: none; }
+    [data-mode="detail"] .book-card.selected {
+      left: 27%; top: 50%; width: min(29vw, 400px); z-index: 14;
+      transform: translate3d(-50%, -50%, 0) rotate(-3deg);
+      pointer-events: none;
+    }
+    [data-mode="detail"] .book-card.selected .front-cover { transform: translate3d(0, 0, 18px) rotateY(-29deg); }
+    [data-mode="detail"] .book-card.selected .page-fan i { opacity: 1; }
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(1) { transform: rotateY(-5deg); }
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(2) { transform: rotateY(-10deg); }
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(3) { transform: rotateY(-15deg); }
+    [data-mode="detail"] .detail-panel { opacity: 1; pointer-events: auto; }
+    [data-mode="detail"] .close-button { opacity: 1; transform: translate3d(-50%, 0, 0) rotate(0); pointer-events: auto; }
+    [data-mode="detail"] .blossom-field { opacity: 1; }
+
+    /* Falling Blossoms */
+    .blossom-field {
+      position: absolute; z-index: 9; inset: 0; overflow: hidden;
+      opacity: 0; transition: opacity 700ms ease 250ms; pointer-events: none;
+    }
+    .blossom {
+      --blossom-size: 24px; position: absolute; top: -12vh; left: var(--blossom-x);
+      width: var(--blossom-size); height: var(--blossom-size); opacity: .85;
+      animation: blossomFall var(--blossom-duration) linear var(--blossom-delay) infinite;
+    }
+    .blossom i {
+      position: absolute; top: 50%; left: 50%; width: 42%; height: 60%;
+      border-radius: 72% 72% 58% 58%;
+      background: linear-gradient(180deg, #f5d8d3 0%, #e6aaa9 74%, #c78184 100%);
+      transform-origin: 50% 100%;
+    }
+    .blossom i:nth-child(1) { transform: translate(-50%, -100%) rotate(0deg); }
+    .blossom i:nth-child(2) { transform: translate(-50%, -100%) rotate(72deg); }
+    .blossom i:nth-child(3) { transform: translate(-50%, -100%) rotate(144deg); }
+    .blossom i:nth-child(4) { transform: translate(-50%, -100%) rotate(216deg); }
+    .blossom i:nth-child(5) { transform: translate(-50%, -100%) rotate(288deg); }
+
+    @keyframes blossomFall {
+      0% { transform: translate3d(0, -10vh, 0) rotateZ(0deg); }
+      100% { transform: translate3d(25px, 115vh, 0) rotateZ(360deg); }
+    }
+
+    /* Fullscreen Menu & Auth Modal */
+    .menu-layer {
+      position: fixed; z-index: 40; inset: 0; display: grid; place-items: center;
+      background: rgba(29, 26, 21, .96); opacity: 0; transition: opacity 400ms ease;
+      pointer-events: none; backdrop-filter: blur(16px);
+    }
+    [data-menu="open"] .menu-layer { opacity: 1; pointer-events: auto; }
+    .menu-list { list-style: none; text-align: center; padding: 0; }
+    .menu-link {
+      display: inline-block; color: var(--pink); font-size: clamp(44px, 6vw, 88px);
+      font-style: italic; text-decoration: none; line-height: 1.15;
+    }
+    .menu-link:hover { color: #fff; }
+
+    /* Auth Modal */
+    .auth-modal {
+      position: fixed; z-index: 70; inset: 0; display: none; place-items: center;
+      background: rgba(20, 17, 13, .8); backdrop-filter: blur(10px); padding: 20px;
+    }
+    .auth-modal.open { display: grid; }
+    .auth-box {
+      width: 100%; max-width: 420px; background: var(--paper); color: var(--ink);
+      border-radius: 20px; padding: 32px; box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    }
+    .auth-box h3 { font-size: 28px; font-style: italic; margin: 0 0 6px; }
+    .auth-box p { font-size: 14px; color: #5c5344; margin: 0 0 18px; }
+    .auth-box label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+    .auth-box input {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(41,37,29,.25);
+      background: #f7f1e3; color: var(--ink); margin-bottom: 14px;
+    }
+    .auth-box .submit-btn {
+      width: 100%; padding: 13px; border-radius: 999px; background: var(--ink);
+      color: var(--paper); font-weight: 700; cursor: pointer; border: none;
+    }
+  </style>
+</head>
+<body data-mode="gallery" data-menu="closed">
+  <main class="stage">
+    <header class="topbar">
+      <a class="brand" href="index.html">StudentSphere</a>
+      <div class="nav-actions">
+        <button class="icon-button" id="menuButton" type="button" aria-label="Open menu">
+          <span class="menu-glyph"></span>
+        </button>
+        <button class="ticket-button" type="button" id="openAuthBtn">Student Sign In</button>
+      </div>
+    </header>
+
+    <h1 class="hero-word" aria-hidden="true">Sphere</h1>
+
+    <section class="gallery" aria-label="StudentSphere Core Volumes">
+      <!-- Volume I: Academics -->
+      <button class="book-card" type="button" data-book="academics"
+        style="--cover-color: #363126; --cover-gradient: linear-gradient(155deg, #4b4435 0%, #2b261d 100%);">
+        <span class="book">
+          <span class="book-shadow"></span>
+          <span class="book-back"></span>
+          <span class="page-block"></span>
+          <span class="page-fan"><i></i><i></i><i></i></span>
+          <span class="front-cover">
+            <span class="cover-copy">
+              <span class="cover-kicker">Volume · I</span>
+              <span class="cover-title">Academics</span>
+              <span class="cover-subtitle">Subjects &amp; Deadlines</span>
+              <span class="cover-emblem">✦</span>
+              <span class="cover-footer">Courses · Tasks · Schedule</span>
+            </span>
+          </span>
+          <span class="open-badge">Open</span>
+        </span>
+      </button>
+
+      <!-- Volume II: Dashboard -->
+      <button class="book-card" type="button" data-book="dashboard"
+        style="--cover-color: #8f5338; --cover-gradient: linear-gradient(155deg, #a96346 0%, #6f3e29 100%);">
+        <span class="book">
+          <span class="book-shadow"></span>
+          <span class="book-back"></span>
+          <span class="page-block"></span>
+          <span class="page-fan"><i></i><i></i><i></i></span>
+          <span class="front-cover">
+            <span class="cover-copy">
+              <span class="cover-kicker">Volume · II</span>
+              <span class="cover-title">Command<br>Center</span>
+              <span class="cover-subtitle">Unified Student Dashboard</span>
+              <span class="cover-emblem">◈</span>
+              <span class="cover-footer">Overview · Progress · Focus</span>
+            </span>
+          </span>
+          <span class="open-badge">Open</span>
+        </span>
+      </button>
+
+      <!-- Volume III: Career -->
+      <button class="book-card" type="button" data-book="career"
+        style="--cover-color: #566044; --cover-gradient: linear-gradient(155deg, #6d7a57 0%, #414933 100%);">
+        <span class="book">
+          <span class="book-shadow"></span>
+          <span class="book-back"></span>
+          <span class="page-block"></span>
+          <span class="page-fan"><i></i><i></i><i></i></span>
+          <span class="front-cover">
+            <span class="cover-copy">
+              <span class="cover-kicker">Volume · III</span>
+              <span class="cover-title">Career</span>
+              <span class="cover-subtitle">Skills &amp; Internships</span>
+              <span class="cover-emblem">❖</span>
+              <span class="cover-footer">Proficiency · Pipeline · Growth</span>
+            </span>
+          </span>
+          <span class="open-badge">Open</span>
+        </span>
+      </button>
+    </section>
+
+    <!-- Detail View Drawer -->
+    <section class="detail-panel" id="detailPanel" aria-hidden="true">
+      <h2 class="detail-title" id="detailTitle">Command Center</h2>
+      <p class="detail-description" id="detailDescription"></p>
+      <div class="doc-section">
+        <p class="doc-label">Included Capabilities</p>
+        <ol class="doc-steps" id="detailSteps"></ol>
+      </div>
+      <div class="bottom-dock">
+        <div class="action-rail">
+          <a class="pill primary-launch" id="launchModuleBtn" href="dashboard.html">Launch Module &rarr;</a>
+          <a class="pill" href="dashboard.html">Full Dashboard</a>
+        </div>
+      </div>
+    </section>
+
+    <button class="close-button" id="closeButton" type="button" aria-label="Close">×</button>
+
+    <div class="blossom-field" aria-hidden="true">
+      <span class="blossom" style="--blossom-x: 10%; --blossom-duration: 10s; --blossom-delay: -2s;"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="blossom" style="--blossom-x: 35%; --blossom-duration: 12s; --blossom-delay: -5s;"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="blossom" style="--blossom-x: 65%; --blossom-duration: 9s; --blossom-delay: -1s;"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="blossom" style="--blossom-x: 88%; --blossom-duration: 11s; --blossom-delay: -4s;"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <nav class="menu-layer" id="menuLayer">
+      <ul class="menu-list">
+        <li><a class="menu-link" href="dashboard.html">Dashboard</a></li>
+        <li><a class="menu-link" href="academics.html">Academics</a></li>
+        <li><a class="menu-link" href="career.html">Career &amp; Skills</a></li>
+        <li><a class="menu-link" href="profile.html">Student Profile</a></li>
+      </ul>
+    </nav>
+  </main>
+
+  <!-- Quick Login Modal -->
+  <div class="auth-modal" id="authModal">
+    <div class="auth-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Student Sign In</h3>
+        <button type="button" id="closeAuthBtn" style="background:none; border:none; font-size:24px; cursor:pointer; color:#29251d;">×</button>
+      </div>
+      <p>Enter your details to open your StudentSphere workspace.</p>
+      <form id="quickLoginForm">
+        <label for="loginName">Student Name</label>
+        <input type="text" id="loginName" placeholder="e.g. Varshitha C S" required />
+        <label for="loginEmail">College Email</label>
+        <input type="email" id="loginEmail" placeholder="you@college.edu" required />
+        <button type="submit" class="submit-btn">Enter Workspace &rarr;</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const modules = {
+        academics: {
+          title: "Academic Hub",
+          link: "academics.html",
+          description: "Organize semester subjects, assignment deadlines, and daily study timetables in one calm, distraction-free workspace.",
+          steps: [
+            { title: "Subject Management", body: "Register enrolled courses and faculty contacts with instant edit and delete actions." },
+            { title: "Assignment Tracker", body: "Track due dates, filter by Pending or Completed status, and never miss a submission." },
+            { title: "Study Schedule", body: "Plan focused revision blocks with start and end time slots." }
+          ]
+        },
+        dashboard: {
+          title: "Command Center",
+          link: "dashboard.html",
+          description: "Your unified overview combining academic completion rates, skill proficiency bars, internship status, and upcoming deadlines.",
+          steps: [
+            { title: "Live Progress Metrics", body: "Automatically calculates assignment completion percentages and average skill readiness." },
+            { title: "Upcoming Timeline", body: "Displays chronological deadlines and study sessions in a clean side rail." },
+            { title: "One-Click Navigation", body: "Jump straight into Academics, Career, or Student Profile from any screen." }
+          ]
+        },
+        career: {
+          title: "Career & Skills",
+          link: "career.html",
+          description: "Prepare for internships and placements by logging technical skills and tracking every application stage from Saved to Selected.",
+          steps: [
+            { title: "Interactive Skill Tracker", body: "Adjust proficiency sliders for HTML, CSS, JavaScript, Python, Node.js, and MySQL." },
+            { title: "Internship Pipeline", body: "Record companies, roles, application dates, and live status badges." },
+            { title: "Search & Filter", body: "Quickly filter opportunities by company name or interview stage." }
+          ]
+        }
+      };
+
+      const body = document.body;
+      const cards = [...document.querySelectorAll(".book-card")];
+      const detailTitle = document.getElementById("detailTitle");
+      const detailDescription = document.getElementById("detailDescription");
+      const detailSteps = document.getElementById("detailSteps");
+      const launchModuleBtn = document.getElementById("launchModuleBtn");
+      const closeButton = document.getElementById("closeButton");
+      const menuButton = document.getElementById("menuButton");
+      const authModal = document.getElementById("authModal");
+
+      cards.forEach(card => {
+        card.addEventListener("click", () => {
+          const data = modules[card.dataset.book];
+          if (!data) return;
+          detailTitle.textContent = data.title;
+          detailDescription.textContent = data.description;
+          launchModuleBtn.href = data.link;
+          detailSteps.innerHTML = data.steps.map(s => `
+            <li><div class="doc-step-copy"><strong>${s.title}</strong><span>${s.body}</span></div></li>
+          `).join("");
+          cards.forEach(c => c.classList.toggle("selected", c === card));
+          body.dataset.mode = "detail";
+        });
+      });
+
+      closeButton.addEventListener("click", () => {
+        body.dataset.mode = "gallery";
+        setTimeout(() => cards.forEach(c => c.classList.remove("selected")), 500);
+      });
+
+      menuButton.addEventListener("click", () => {
+        body.dataset.menu = body.dataset.menu === "open" ? "closed" : "open";
+      });
+
+      window.addEventListener("pointermove", e => {
+        if (body.dataset.mode !== "gallery") return;
+        const px = e.clientX / window.innerWidth - 0.5;
+        const py = e.clientY / window.innerHeight - 0.5;
+        document.documentElement.style.setProperty("--mx", `${px * 14}px`);
+        document.documentElement.style.setProperty("--my", `${py * 10}px`);
+      }, { passive: true });
+
+      document.getElementById("openAuthBtn").addEventListener("click", () => authModal.classList.add("open"));
+      document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
+      document.getElementById("quickLoginForm").addEventListener("submit", e => {
+        e.preventDefault();
+        localStorage.setItem("currentUser", JSON.stringify({
+          id: Date.now(),
+          name: document.getElementById("loginName").value.trim(),
+          email: document.getElementById("loginEmail").value.trim(),
+          department: "Information Science & Engineering",
+          college: "DSATM",
+          semester: "3"
+        }));
+        window.location.href = "dashboard.html";
+      });
+    })();
+  </script>
+</body>
+</html>

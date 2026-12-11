@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academics | StudentSphere</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main-area">
+      <div class="greeting-header" style="margin-bottom:24px;">
+        <h1>Academic Management</h1>
+        <p>Manage your enrolled subjects, assignment deadlines, and daily study schedule.</p>
+      </div>
+
+      <!-- Subjects -->
+      <section class="card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <span class="card-title">Subjects</span>
+        </div>
+        <form id="subjectForm" class="inline" novalidate>
+          <input type="hidden" id="subjectId" />
+          <div class="field"><label for="subjectName">Subject Name</label><input id="subjectName" placeholder="e.g. Web Programming" required /></div>
+          <div class="field"><label for="facultyName">Faculty Name</label><input id="facultyName" placeholder="e.g. Prof. Rao" /></div>
+          <button class="btn" type="submit" id="subjectBtn">Add Subject</button>
+          <button class="btn ghost" type="button" id="subjectCancel" hidden>Cancel</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject</th><th>Faculty</th><th>Actions</th></tr></thead>
+            <tbody id="subjectBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Assignments -->
+      <section class="card" style="margin-bottom:22px;">
+        <div class="card-header">
+          <span class="card-title">Assignments</span>
+        </div>
+        <form id="assignmentForm" class="inline" novalidate>
+          <div class="field"><label for="asgTitle">Assignment Title</label><input id="asgTitle" placeholder="e.g. REST API Lab" required /></div>
+          <div class="field"><label for="asgSubject">Subject</label><select id="asgSubject"></select></div>
+          <div class="field"><label for="asgDue">Due Date</label><input type="date" id="asgDue" required /></div>
+          <div class="field" style="flex-basis:100%"><label for="asgDesc">Description</label><input id="asgDesc" placeholder="Optional notes or deliverables" /></div>
+          <button class="btn" type="submit">Add Assignment</button>
+        </form>
+
+        <div class="toolbar">
+          <input type="search" id="asgSearch" placeholder="Search assignments..." />
+          <select id="asgFilter">
+            <option value="">All statuses</option>
+            <option>Pending</option>
+            <option>Completed</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Subject</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="asgBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Study Schedule -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Study Schedule</span>
+        </div>
+        <form id="scheduleForm" class="inline" novalidate>
+          <div class="field"><label for="schActivity">Study Activity</label><input id="schActivity" placeholder="e.g. Revise Operating Systems" required /></div>
+          <div class="field"><label for="schDate">Date</label><input type="date" id="schDate" required /></div>
+          <div class="field"><label for="schStart">Start Time</label><input type="time" id="schStart" required /></div>
+          <div class="field"><label for="schEnd">End Time</label><input type="time" id="schEnd" required /></div>
+          <button class="btn" type="submit">Add Activity</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Activity</th><th>Date</th><th>Time Slot</th><th>Actions</th></tr></thead>
+            <tbody id="schBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/academics.js"></script>
+  <script src="js/ai-features.js"></script>
+</body>
+</html>
