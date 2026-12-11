@@ -817,19 +817,8 @@
         document.documentElement.style.setProperty("--my", `${py * 10}px`);
       }, { passive: true });
 
-      document.getElementById("openAuthBtn").addEventListener("click", () => authModal.classList.add("open"));
-      document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
-      document.getElementById("quickLoginForm").addEventListener("submit", e => {
-        e.preventDefault();
-        localStorage.setItem("currentUser", JSON.stringify({
-          id: Date.now(),
-          name: document.getElementById("loginName").value.trim(),
-          email: document.getElementById("loginEmail").value.trim(),
-          department: "Information Science & Engineering",
-          college: "DSATM",
-          semester: "3"
-        }));
-        window.location.href = "dashboard.html";
+      document.getElementById("openAuthBtn").addEventListener("click", () => {
+        window.location.href = "register.html";
       });
     })();
   </script>

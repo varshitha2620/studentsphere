@@ -59,17 +59,8 @@ function getCurrentUser() {
     const parsed = JSON.parse(raw);
     if (parsed && parsed.user_id) return parsed;
   }
-  // Default to seeded MySQL user_id = 1 if opened directly
-  const fallback = {
-    user_id: 1,
-    name: 'Varshitha C S',
-    email: 'varshitha@student.edu',
-    department: 'Information Science & Engineering',
-    college: 'DSATM',
-    semester: 3
-  };
-  localStorage.setItem('currentUser', JSON.stringify(fallback));
-  return fallback;
+  window.location.href = 'register.html';
+  return null;
 }
 
 function logout() {
@@ -222,7 +213,8 @@ async function autoPlanMyWeek(btnElement) {
     btnElement.textContent = '✨ Planning...';
   }
   try {
-    const user = JSON.parse(localStorage.getItem('studentsphere_user') || '{"user_id":1}');
+   const user = getCurrentUser();
+if (!user) return;
     const res = await fetch(`${API_BASE}/ai/auto-plan`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -243,7 +235,8 @@ async function autoPlanMyWeek(btnElement) {
 
 // 2. Generate & Display Tailored Cover Letter Modal
 async function generateCoverLetter(companyName, role) {
-  const user = JSON.parse(localStorage.getItem('studentsphere_user') || '{"user_id":1}');
+  const user = getCurrentUser();
+if (!user) return;
   const modal = document.createElement('div');
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(28,25,23,0.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;';
   modal.innerHTML = `
@@ -282,7 +275,8 @@ async function generateCoverLetter(companyName, role) {
 async function checkInternshipReadiness(companyName, role, targetElement) {
   if (targetElement) targetElement.textContent = 'Calculating match...';
   try {
-    const user = JSON.parse(localStorage.getItem('studentsphere_user') || '{"user_id":1}');
+    const user = getCurrentUser();
+if (!user) return;
     const res = await fetch(`${API_BASE}/ai/readiness`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
