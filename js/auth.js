@@ -130,3 +130,61 @@ if (loginForm) {
     }
   });
 }
+const resetForm = document.getElementById('resetForm');
+const showResetLink = document.getElementById('showResetLink');
+const backToLoginLink = document.getElementById('backToLoginLink');
+
+if (showResetLink && resetForm && loginForm) {
+  showResetLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    loginForm.style.display = 'none';
+    if (registerForm) registerForm.style.display = 'none';
+    resetForm.style.display = 'block';
+    if (authHeading) authHeading.textContent = 'Reset Password';
+    if (authTag) authTag.textContent = 'Verify your email and department to set a new password';
+  });
+}
+
+if (backToLoginLink && resetForm) {
+  backToLoginLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    resetForm.style.display = 'none';
+    switchAuthMode('login');
+  });
+}
+
+if (resetForm) {
+  resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('resetEmail').value.trim();
+    const department = document.getElementById('resetDepartment').value;
+    const newPassword = document.getElementById('newPassword').value;
+
+    if (!email || !department || !newPassword) {
+      return showMessage('msg', 'Please fill in all required fields.', 'error');
+    }
+    const strongRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{12,}$/;
+    if (!strongRegex.test(newPassword)) {
+      return showMessage('msg', 'Password must be 12+ chars with uppercase, lowercase, number, and symbol.', 'error');
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, department, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return showMessage('msg', data.error || 'Password reset failed.', 'error');
+      }
+
+      showMessage('msg', 'Password updated! Please sign in with your new password.', 'success');
+      resetForm.style.display = 'none';
+      document.getElementById('loginEmail').value = email;
+      switchAuthMode('login');
+    } catch (err) {
+      showMessage('msg', 'Cannot connect to backend server.', 'error');
+    }
+  });
+}
