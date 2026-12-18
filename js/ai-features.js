@@ -107,12 +107,12 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
 // 5. Auto-attach Cover Letter & Match Score buttons to internship cards in career.html
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     document.querySelectorAll('[data-company], .internship-card, tr').forEach(card => {
       const text = card.innerText || '';
-      // Find cards that display an internship status badge
       if (/(Interview|Applied|Saved|Offer|Rejected)/i.test(text) && !card.querySelector('.ai-intern-actions')) {
         const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
         const role = lines[0] || 'Software Intern';
@@ -131,6 +131,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }, 600);
 });
+
 // ==========================================
 // 6. INTERACTIVE UI & VISUAL POLISH FEATURES
 // (Pomodoro Timer, GitHub Stats, Urgency Badges & Bell Alerts)
@@ -156,7 +157,6 @@ function initPomodoroTimer() {
   timerBtn.style.cssText = 'cursor:pointer;font-size:0.78rem;padding:0.32rem 0.8rem;border-radius:999px;border:1px solid #1C1917;background:#1C1917;color:#FAF6F0;display:inline-flex;align-items:center;gap:0.25rem;';
   timerBtn.onclick = openPomodoroModal;
 
-  // 1. Try placing it directly next to the "Auto-Plan My Week" button on Dashboard
   const autoPlanBtn = Array.from(document.querySelectorAll('button'))
     .find(b => b.textContent.includes('Auto-Plan'));
 
@@ -164,8 +164,7 @@ function initPomodoroTimer() {
     timerBtn.style.marginTop = '0.35rem';
     autoPlanBtn.parentElement.appendChild(timerBtn);
   } else {
-    // 2. Otherwise float cleanly above the Export Resume & Ask AI Mentor stack
-    timerBtn.style.cssText += 'position:fixed;bottom:7.6rem;right:1.5rem;z-index:9998;box-shadow:0 6px 18px rgba(0,0,0,0.18);';
+    timerBtn.style.cssText += 'position:fixed;bottom:4.6rem;right:1.5rem;z-index:9998;box-shadow:0 6px 18px rgba(0,0,0,0.18);';
     document.body.appendChild(timerBtn);
   }
 }
@@ -383,7 +382,6 @@ async function initDeadlineUrgencyAndBell() {
       }
     });
 
-    // Apply urgency badges now AND whenever async table/cards finish rendering
     const applyBadges = () => {
       pending.forEach(a => {
         const hoursLeft = (new Date(a.due_date) - now) / (1000 * 60 * 60);
@@ -405,7 +403,6 @@ async function initDeadlineUrgencyAndBell() {
     const observer = new MutationObserver(applyBadges);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // Detect top-right notification bell (supports SVG icons, emoji, or header icon buttons)
     const bellBtn = Array.from(document.querySelectorAll('button, [role="button"], .bell, .notification-btn, header div, nav div'))
       .find(el => {
         const rect = el.getBoundingClientRect();
@@ -415,7 +412,6 @@ async function initDeadlineUrgencyAndBell() {
       });
 
     if (bellBtn) {
-      // Update any numeric badge inside the bell button
       bellBtn.querySelectorAll('span, div').forEach(badge => {
         if (/^\d+$/.test(badge.textContent.trim())) {
           badge.textContent = pending.length;
@@ -449,15 +445,15 @@ async function initDeadlineUrgencyAndBell() {
     console.warn('Deadline badge check skipped:', err.message);
   }
 }
+
 // ==========================================
 // 7. ACADEMIC & PORTFOLIO SUITE
-// (SGPA/CGPA Calculator, Skill Radar Chart, One-Click Resume Export)
+// (SGPA/CGPA Calculator & Skill Radar Chart)
 // ==========================================
 
 window.addEventListener('DOMContentLoaded', () => {
   initSGPACalculator();
   initSkillRadarChart();
-  initResumeExport();
 });
 
 // ------------------------------------------
@@ -634,7 +630,6 @@ async function initSkillRadarChart() {
   const count = skills.length;
   const step = (Math.PI * 2) / count;
 
-  // Draw concentric web rings (25%, 50%, 75%, 100%)
   for (let level = 1; level <= 4; level++) {
     const r = (radius / 4) * level;
     ctx.beginPath();
@@ -651,7 +646,6 @@ async function initSkillRadarChart() {
     ctx.stroke();
   }
 
-  // Draw axis spokes & labels
   ctx.font = '600 11px system-ui, -apple-system, sans-serif';
   ctx.fillStyle = '#1C1917';
   ctx.textAlign = 'center';
@@ -671,7 +665,6 @@ async function initSkillRadarChart() {
     ctx.fillText(s.skill_name.slice(0, 14), lx, ly);
   });
 
-  // Draw student proficiency polygon
   ctx.beginPath();
   skills.forEach((s, i) => {
     const val = Math.min(100, Math.max(0, Number(s.proficiency_level) || 0)) / 100;
@@ -688,7 +681,6 @@ async function initSkillRadarChart() {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Draw data points
   skills.forEach((s, i) => {
     const val = Math.min(100, Math.max(0, Number(s.proficiency_level) || 0)) / 100;
     const angle = i * step - Math.PI / 2;
@@ -699,124 +691,4 @@ async function initSkillRadarChart() {
     ctx.fillStyle = '#1C1917';
     ctx.fill();
   });
-}
-
-// ------------------------------------------
-// C. One-Click Resume Export (Print-Ready PDF from Live MySQL Data)
-// ------------------------------------------
-function initResumeExport() {
-  if (document.getElementById('exportResumeBtn')) return;
-
-  const btn = document.createElement('button');
-  btn.id = 'exportResumeBtn';
-  btn.type = 'button';
-  btn.innerHTML = '📄 Export Resume PDF';
-  btn.style.cssText = 'background:#1C1917;color:#FAF6F0;border:1px solid #1C1917;padding:0.48rem 1rem;border-radius:999px;cursor:pointer;font-size:0.82rem;font-weight:600;box-shadow:0 4px 12px rgba(28,25,23,0.12);';
-  btn.onclick = generateResumePreview;
-
-  // Place it in the top header bar next to the search bar / bell, or float bottom-right above Ask AI Mentor
-  const topHeader = document.querySelector('header, .top-bar, .header');
-  if (topHeader) {
-    btn.style.marginRight = '0.75rem';
-    topHeader.insertBefore(btn, topHeader.lastElementChild);
-  } else {
-    btn.style.cssText += 'position:fixed;bottom:4.6rem;right:1.5rem;z-index:9998;';
-    document.body.appendChild(btn);
-  }
-}
-
-async function generateResumePreview() {
-  const btn = document.getElementById('exportResumeBtn');
-  const origText = btn.innerHTML;
-  btn.innerHTML = '⏳ Building Resume...';
-
-  try {
-    const user = JSON.parse(localStorage.getItem('studentsphere_user') || '{"user_id":1}');
-    const uid = user.user_id || 1;
-
-    const [subjectsRes, skillsRes, internsRes] = await Promise.all([
-      fetch(`${AI_API_BASE}/subjects/${uid}`),
-      fetch(`${AI_API_BASE}/skills/${uid}`),
-      fetch(`${AI_API_BASE}/internships/${uid}`)
-    ]);
-
-    const subjects = await subjectsRes.json();
-    const skills = await skillsRes.json();
-    const internships = await internsRes.json();
-    const ghUser = localStorage.getItem('studentsphere_github') || '';
-
-    const resumeWindow = window.open('', '_blank', 'width=850,height=950');
-    resumeWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>${user.name || 'Student'} - Resume</title>
-        <style>
-          body { font-family: 'Segoe UI', system-ui, sans-serif; color: #1C1917; max-width: 760px; margin: 2rem auto; padding: 0 1.5rem; line-height: 1.5; }
-          header { border-bottom: 2px solid #1C1917; padding-bottom: 0.75rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; }
-          h1 { margin: 0; font-size: 1.85rem; letter-spacing: -0.5px; }
-          .sub { color: #57534E; font-size: 0.92rem; margin-top: 0.2rem; }
-          h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #D6CEC2; padding-bottom: 0.25rem; margin: 1.35rem 0 0.65rem; }
-          .skills-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-          .skill-pill { background: #F5F0E6; border: 1px solid #D6CEC2; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.85rem; }
-          .item { margin-bottom: 0.75rem; }
-          .item-head { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.95rem; }
-          .no-print { background: #1C1917; color: #FAF6F0; border: none; padding: 0.6rem 1.25rem; border-radius: 999px; cursor: pointer; font-weight: 600; margin-bottom: 1.25rem; }
-          @media print { .no-print { display: none; } body { margin: 0.5rem auto; } }
-        </style>
-      </head>
-      <body>
-        <button class="no-print" onclick="window.print()">🖨️ Save as PDF / Print Resume</button>
-        <header>
-          <div>
-            <h1>${user.name || 'Varshitha C S'}</h1>
-            <div class="sub">${user.department || 'Information Science & Engineering'} • ${user.college || 'Dayananda Sagar Academy of Technology and Management'} (Sem ${user.semester || '3'})</div>
-          </div>
-          <div style="text-align:right;font-size:0.86rem;color:#44403C;">
-            <div>${user.email || 'student@studentsphere.edu'}</div>
-            ${ghUser ? `<div>github.com/${ghUser}</div>` : ''}
-          </div>
-        </header>
-
-        <h2>Technical Skills</h2>
-        <div class="skills-grid">
-          ${Array.isArray(skills) && skills.length
-            ? skills.map(s => `<span class="skill-pill"><b>${s.skill_name}</b> (${s.proficiency_level}%)</span>`).join('')
-            : '<span class="skill-pill">Python</span><span class="skill-pill">JavaScript</span><span class="skill-pill">Node.js & MySQL</span>'}
-        </div>
-
-        <h2>Internship & Career Experience</h2>
-        ${Array.isArray(internships) && internships.length
-          ? internships.map(i => `
-              <div class="item">
-                <div class="item-head">
-                  <span>${i.role} — ${i.company_name}</span>
-                  <span style="font-weight:500;color:#57534E;">Status: ${i.application_status}</span>
-                </div>
-                <div style="font-size:0.88rem;color:#44403C;">Applied on ${new Date(i.application_date).toLocaleDateString()} • Tracked via StudentSphere Career Pipeline</div>
-              </div>
-            `).join('')
-          : '<div class="item">Actively building full-stack projects and preparing for software engineering internships.</div>'}
-
-        <h2>Relevant Academic Coursework</h2>
-        <ul style="margin:0.4rem 0;padding-left:1.2rem;font-size:0.92rem;">
-          ${Array.isArray(subjects) && subjects.length
-            ? subjects.map(s => `<li><b>${s.subject_name}</b>${s.faculty_name ? ` (Faculty: ${s.faculty_name})` : ''}</li>`).join('')
-            : '<li>Data Structures & Algorithms</li><li>Operating Systems</li><li>Web Programming (PBL)</li>'}
-        </ul>
-
-        <h2>Featured Project</h2>
-        <div class="item">
-          <div class="item-head"><span>StudentSphere — AI-Powered Academic & Career Portal</span><span>Full-Stack Web App</span></div>
-          <div style="font-size:0.88rem;color:#44403C;">Built an integrated student productivity platform using HTML, CSS, JavaScript, Node.js, Express.js, MySQL, and Google Gemini AI for automated study scheduling, cover letter generation, and readiness scoring.</div>
-        </div>
-      </body>
-      </html>
-    `);
-    resumeWindow.document.close();
-  } catch (err) {
-    alert('Could not generate resume: ' + err.message);
-  } finally {
-    btn.innerHTML = origText;
-  }
 }
