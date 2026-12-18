@@ -1,4 +1,4 @@
-// js/academics.js — Integrated QuestKeeper RPG + StudentSphere MySQL/TiDB CRUD
+// js/academics.js — Editorial QuestKeeper RPG + StudentSphere MySQL/TiDB CRUD
 
 document.addEventListener('DOMContentLoaded', () => {
   const user = getCurrentUser();
@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let schedules = [];
   let audioCtx = null;
 
-  // Load or initialize per-user RPG state
   const defaultRpgState = {
     hp: 100,
     maxHp: 100,
@@ -41,13 +40,12 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem(RPG_STORAGE_KEY, JSON.stringify(rpgState));
   }
 
-  // Shop catalog
   const shopCatalog = [
-    { id: 'potion_small', name: 'Berry Meadow Potion', icon: '🧪', cost: 25, type: 'consumable', bg: 'bg-crimsonLight', desc: 'Instantly restores +30 HP to your hero.' },
-    { id: 'potion_full', name: 'Royal Honey Elixir', icon: '🍯', cost: 45, type: 'consumable', bg: 'bg-goldLight', desc: 'Restores your hero back to 100% Max HP.' },
-    { id: 'goldenShield', name: 'Aegis Sun Shield', icon: '🛡️', cost: 90, type: 'upgrade', bg: 'bg-cobaltLight', desc: 'Permanent: Cuts all overdue deadline damage in half!' },
-    { id: 'dragonCrown', name: 'Sunfire Dragon Crown', icon: '👑', cost: 120, type: 'upgrade', bg: 'bg-plumLight', desc: 'Permanent: +25% bonus Gold & XP + equips a Royal Crown!' },
-    { id: 'phoenixFeather', name: 'Phoenix Plume Charm', icon: '🪶', cost: 100, type: 'upgrade', bg: 'bg-emeraldLight', desc: 'Auto-revives your hero with 60 HP if health ever hits 0!' }
+    { id: 'potion_small', name: 'Berry Meadow Potion', icon: '🧪', cost: 25, type: 'consumable', desc: 'Instantly restores +30 HP to your hero.' },
+    { id: 'potion_full', name: 'Royal Honey Elixir', icon: '🍯', cost: 45, type: 'consumable', desc: 'Restores your hero back to 100% Max HP.' },
+    { id: 'goldenShield', name: 'Aegis Sun Shield', icon: '🛡️', cost: 90, type: 'upgrade', desc: 'Permanent: Cuts all overdue deadline damage in half!' },
+    { id: 'dragonCrown', name: 'Sunfire Dragon Crown', icon: '👑', cost: 120, type: 'upgrade', desc: 'Permanent: +25% bonus Gold & XP + equips a Royal Crown!' },
+    { id: 'phoenixFeather', name: 'Phoenix Plume Charm', icon: '🪶', cost: 100, type: 'upgrade', desc: 'Auto-revives your hero with 60 HP if health ever hits 0!' }
   ];
 
   // Existing CRUD DOM elements
@@ -112,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const equippedBadges = document.getElementById('equipped-badges');
 
   // ==========================================
-  // RPG AUDIO & VISUAL FEEDBACK
+  // RPG AUDIO & FEEDBACK
   // ==========================================
   function playSound(kind) {
     if (!rpgState.soundEnabled) return;
@@ -166,25 +164,21 @@ document.addEventListener('DOMContentLoaded', () => {
   let toastTimer = null;
   function showToast(msg) {
     const banner = document.getElementById('toast-banner');
-    const inner = document.getElementById('toast-inner');
-    if (!banner || !inner) return;
-    inner.textContent = msg;
-    banner.classList.remove('opacity-0', 'translate-y-4');
-    banner.classList.add('opacity-100', 'translate-y-0');
+    if (!banner) return;
+    banner.textContent = msg;
+    banner.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      banner.classList.add('opacity-0', 'translate-y-4');
-      banner.classList.remove('opacity-100', 'translate-y-0');
-    }, 2400);
+    toastTimer = setTimeout(() => banner.classList.remove('show'), 2500);
   }
 
-  function spawnCombatPopup(text, colorClass) {
+  function spawnCombatPopup(text, colorHex) {
     const el = document.createElement('div');
     el.textContent = text;
-    el.className = `absolute left-1/2 -translate-x-1/2 top-20 font-display font-bold text-base sm:text-lg px-3 py-0.5 rounded-full bg-parchment border-2 border-ink shadow-storybookSm whitespace-nowrap transition-all duration-700 ${colorClass}`;
+    el.className = 'combat-popup-tag';
+    el.style.color = colorHex || '#1f1c18';
     floatingCombatText.appendChild(el);
     requestAnimationFrame(() => {
-      el.style.transform = 'translate(-50%, -44px) scale(1.08)';
+      el.style.transform = 'translate(-50%, -44px) scale(1.06)';
       el.style.opacity = '0';
     });
     setTimeout(() => el.remove(), 750);
@@ -201,10 +195,10 @@ document.addEventListener('DOMContentLoaded', () => {
     void heroStageCard.offsetWidth;
     heroStageCard.classList.add('shake-stage');
 
-    damageFlash.style.backgroundColor = 'rgba(217, 67, 54, 0.35)';
-    setTimeout(() => { damageFlash.style.backgroundColor = 'rgba(217, 67, 54, 0)'; }, 220);
+    damageFlash.style.background = 'rgba(184, 74, 57, 0.35)';
+    setTimeout(() => { damageFlash.style.background = 'rgba(184, 74, 57, 0)'; }, 220);
 
-    spawnCombatPopup(`-${actualDamage} HP`, 'text-crimson');
+    spawnCombatPopup(`-${actualDamage} HP`, '#b84a39');
     if (reasonText) heroSpeech.textContent = reasonText;
 
     if (rpgState.hp === 0 && rpgState.ownedUpgrades.phoenixFeather) {
@@ -212,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rpgState.hp = 60;
       playSound('heal');
       showToast('🪶 Phoenix Plume activated! Auto-revived with 60 HP!');
-      spawnCombatPopup('+60 HP PHOENIX!', 'text-emeraldGrass');
+      spawnCombatPopup('+60 HP PHOENIX!', '#2e7d5b');
       heroSpeech.textContent = 'Risen from the ashes!';
     } else if (rpgState.hp === 0) {
       playSound('ko');
@@ -229,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const before = rpgState.hp;
     rpgState.hp = Math.min(rpgState.maxHp, rpgState.hp + amount);
     const gained = rpgState.hp - before;
-    if (gained > 0) spawnCombatPopup(`+${gained} HP`, 'text-emeraldGrass');
+    if (gained > 0) spawnCombatPopup(`+${gained} HP`, '#2e7d5b');
     saveRpgState();
     updateHeroVisualState();
   }
@@ -242,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rpgState.level += 1;
       rpgState.hp = rpgState.maxHp;
       showToast(`🎉 LEVEL UP! Welcome to Level ${rpgState.level} (Full HP Restored)!`);
-      spawnCombatPopup(`LEVEL ${rpgState.level}!`, 'text-plum');
+      spawnCombatPopup(`LEVEL ${rpgState.level}!`, '#6b4c9a');
     }
     saveRpgState();
   }
@@ -254,67 +248,65 @@ document.addEventListener('DOMContentLoaded', () => {
     hpNumericText.textContent = `${hp} / ${rpgState.maxHp} HP`;
     hpBarFill.style.width = `${pct}%`;
 
-    faceVigorous.classList.add('hidden');
-    faceFatigued.classList.add('hidden');
-    faceCritical.classList.add('hidden');
-    faceKo.classList.add('hidden');
-    heroSweatGroup.classList.add('hidden');
-    heroGhost.classList.add('hidden');
-    heroScuffs.classList.add('hidden');
-    heroBandage.classList.add('hidden');
-    heroStageCard.classList.remove('critical-vignette');
-    heroCrown.classList.toggle('hidden', !rpgState.ownedUpgrades.dragonCrown);
+    faceVigorous.classList.add('hidden-el');
+    faceFatigued.classList.add('hidden-el');
+    faceCritical.classList.add('hidden-el');
+    faceKo.classList.add('hidden-el');
+    heroSweatGroup.classList.add('hidden-el');
+    heroGhost.classList.add('hidden-el');
+    heroScuffs.classList.add('hidden-el');
+    heroBandage.classList.add('hidden-el');
+    heroCrown.classList.toggle('hidden-el', !rpgState.ownedUpgrades.dragonCrown);
 
     heroAnimator.classList.remove('hero-state-vigorous', 'hero-state-fatigued', 'hero-state-critical', 'hero-state-ko');
+    hpBarFill.classList.remove('fatigued', 'critical');
+    conditionDot.classList.remove('fatigued', 'critical', 'ko');
 
     if (hp >= 75) {
-      hpBarFill.className = 'h-full rounded-xl bg-emeraldGrass transition-all duration-300';
-      hpNumericText.className = 'font-display font-bold text-sm text-emeraldGrass';
-      conditionDot.className = 'w-2.5 h-2.5 rounded-full bg-emeraldGrass';
+      hpNumericText.style.color = '#2e7d5b';
       conditionText.textContent = 'VIGOROUS & READY';
-      faceVigorous.classList.remove('hidden');
+      faceVigorous.classList.remove('hidden-el');
       heroAnimator.classList.add('hero-state-vigorous');
       heroSwordArm.setAttribute('transform', 'rotate(0 124 96)');
       heroShieldArm.setAttribute('transform', 'rotate(0 56 96)');
-      koOverlay.classList.add('hidden');
+      koOverlay.classList.add('hidden-el');
     } else if (hp >= 40) {
-      hpBarFill.className = 'h-full rounded-xl bg-royalGold transition-all duration-300';
-      hpNumericText.className = 'font-display font-bold text-sm text-marigold';
-      conditionDot.className = 'w-2.5 h-2.5 rounded-full bg-royalGold';
+      hpBarFill.classList.add('fatigued');
+      conditionDot.classList.add('fatigued');
+      hpNumericText.style.color = '#b57b2a';
       conditionText.textContent = 'FATIGUED & SWEATING';
-      faceFatigued.classList.remove('hidden');
-      heroSweatGroup.classList.remove('hidden');
-      heroScuffs.classList.remove('hidden');
+      faceFatigued.classList.remove('hidden-el');
+      heroSweatGroup.classList.remove('hidden-el');
+      heroScuffs.classList.remove('hidden-el');
       heroAnimator.classList.add('hero-state-fatigued');
       heroSwordArm.setAttribute('transform', 'rotate(16 124 96)');
       heroShieldArm.setAttribute('transform', 'rotate(-10 56 96)');
-      koOverlay.classList.add('hidden');
+      koOverlay.classList.add('hidden-el');
     } else if (hp >= 1) {
-      hpBarFill.className = 'h-full rounded-xl bg-crimson transition-all duration-300';
-      hpNumericText.className = 'font-display font-bold text-sm text-crimson';
-      conditionDot.className = 'w-2.5 h-2.5 rounded-full bg-crimson animate-ping';
+      hpBarFill.classList.add('critical');
+      conditionDot.classList.add('critical');
+      hpNumericText.style.color = '#b84a39';
       conditionText.textContent = 'CRITICALLY WOUNDED!';
-      faceCritical.classList.remove('hidden');
-      heroSweatGroup.classList.remove('hidden');
-      heroScuffs.classList.remove('hidden');
-      heroBandage.classList.remove('hidden');
+      faceCritical.classList.remove('hidden-el');
+      heroSweatGroup.classList.remove('hidden-el');
+      heroScuffs.classList.remove('hidden-el');
+      heroBandage.classList.remove('hidden-el');
       heroAnimator.classList.add('hero-state-critical');
-      heroStageCard.classList.add('critical-vignette');
       heroSwordArm.setAttribute('transform', 'rotate(34 124 96)');
       heroShieldArm.setAttribute('transform', 'rotate(-22 56 96)');
-      koOverlay.classList.add('hidden');
+      koOverlay.classList.add('hidden-el');
     } else {
-      hpBarFill.className = 'h-full rounded-xl bg-crimson transition-all duration-300';
-      hpNumericText.className = 'font-display font-bold text-sm text-crimson';
-      conditionDot.className = 'w-2.5 h-2.5 rounded-full bg-ink';
+      hpBarFill.classList.add('critical');
+      conditionDot.classList.add('ko');
+      hpNumericText.style.color = '#b84a39';
       conditionText.textContent = 'DEFEATED (0 HP)';
-      faceKo.classList.remove('hidden');
-      heroGhost.classList.remove('hidden');
-      heroScuffs.classList.remove('hidden');
-      heroBandage.classList.remove('hidden');
+      faceKo.classList.remove('hidden-el');
+      heroGhost.classList.remove('hidden-el');
+      heroScuffs.classList.remove('hidden-el');
+      heroBandage.classList.remove('hidden-el');
       heroAnimator.classList.add('hero-state-ko');
       heroSpeech.textContent = 'X_X Overdue tasks drained me...';
-      koOverlay.classList.remove('hidden');
+      koOverlay.classList.remove('hidden-el');
     }
 
     hudGold.textContent = rpgState.gold;
@@ -333,12 +325,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (rpgState.ownedUpgrades.goldenShield) badges.push({ icon: '🛡️', title: 'Aegis Shield (50% Dmg Reduction)' });
     if (rpgState.ownedUpgrades.dragonCrown) badges.push({ icon: '👑', title: 'Dragon Crown (+25% Rewards)' });
     if (rpgState.ownedUpgrades.phoenixFeather) badges.push({ icon: '🪶', title: 'Phoenix Plume (Auto-Revive Ready)' });
-    equippedBadges.innerHTML = badges.map(b => `
-      <span title="${b.title}" class="w-7 h-7 rounded-xl bg-parchment border-2 border-ink shadow-storybookSm flex items-center justify-center text-xs">${b.icon}</span>
-    `).join('');
+    equippedBadges.innerHTML = badges.map(b => `<span title="${b.title}" class="gear-badge">${b.icon}</span>`).join('');
   }
 
-  // Render live Assignment Quests in the RPG Quest Board
   function renderQuestBoard() {
     const pending = assignments.filter(a => a.status !== 'Completed');
     activeCountEl.textContent = pending.length;
@@ -346,11 +335,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (pending.length === 0) {
       questListEl.innerHTML = '';
-      emptyQuestsState.classList.remove('hidden');
+      emptyQuestsState.classList.remove('hidden-el');
       return;
     }
 
-    emptyQuestsState.classList.add('hidden');
+    emptyQuestsState.classList.add('hidden-el');
     const now = new Date();
 
     questListEl.innerHTML = pending.map(asg => {
@@ -361,68 +350,63 @@ document.addEventListener('DOMContentLoaded', () => {
       const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
       let timeLabel = `${daysLeft}d left`;
-      let barPct = 80;
-      let barColor = 'bg-cobaltSky';
-      let textColor = 'text-cobaltSky';
-      let cardBg = 'bg-parchment';
+      let barPct = 78;
+      let barColor = '#2e7d5b';
+      let dueColor = '#1f1c18';
+      let isUrgent = false;
       let urgencyTag = '';
 
       if (diffMs <= 0) {
         timeLabel = 'OVERDUE';
         barPct = 100;
-        barColor = 'bg-crimson';
-        textColor = 'text-crimson';
-        cardBg = 'bg-crimsonLight/50';
-        urgencyTag = `<span class="text-[11px] font-display font-bold bg-crimson text-white px-2.5 py-0.5 rounded-full border-2 border-ink animate-pulse">🔥 OVERDUE</span>`;
+        barColor = '#b84a39';
+        dueColor = '#b84a39';
+        isUrgent = true;
+        urgencyTag = `<span class="quest-urgent-tag">🔥 OVERDUE</span>`;
       } else if (hoursLeft <= 24) {
         timeLabel = `${Math.max(1, hoursLeft)}h left`;
-        barPct = 22;
-        barColor = 'bg-crimson';
-        textColor = 'text-crimson';
-        cardBg = 'bg-crimsonLight/35';
-        urgencyTag = `<span class="text-[11px] font-display font-bold bg-crimson text-white px-2.5 py-0.5 rounded-full border-2 border-ink">⚡ DUE SOON</span>`;
+        barPct = 28;
+        barColor = '#b84a39';
+        dueColor = '#b84a39';
+        isUrgent = true;
+        urgencyTag = `<span class="quest-urgent-tag">⚡ DUE SOON</span>`;
       } else if (daysLeft <= 3) {
-        barPct = 48;
-        barColor = 'bg-marigold';
-        textColor = 'text-marigold';
-        cardBg = 'bg-goldLight/35';
+        barPct = 52;
+        barColor = '#c47a27';
+        dueColor = '#c47a27';
       }
 
       return `
-        <article class="storybook-card rounded-3xl ${cardBg} p-4 transition-colors">
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-2.5">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1 bg-cobaltLight text-ink px-2.5 py-0.5 rounded-full border-2 border-ink font-display font-bold text-xs">
-                  📚 ${escapeHtml(asg.subject_name || 'General Quest')}
-                </span>
+        <article class="quest-item-card ${isUrgent ? 'urgent' : ''}">
+          <div class="quest-card-top">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <span class="quest-subject-tag">📚 ${escapeHtml(asg.subject_name || 'General Quest')}</span>
                 ${urgencyTag}
               </div>
-              <h3 class="font-display font-bold text-base sm:text-lg text-ink leading-snug">
-                ${escapeHtml(asg.title)}
-              </h3>
-              ${asg.description ? `<p class="text-xs text-inkMuted">${escapeHtml(asg.description)}</p>` : ''}
+              <h3 class="quest-title">${escapeHtml(asg.title)}</h3>
+              ${asg.description ? `<p style="font-size:0.8rem; color:var(--ss-muted); margin:0;">${escapeHtml(asg.description)}</p>` : ''}
             </div>
 
-            <div class="text-right bg-white px-3 py-1 rounded-2xl border-[3px] border-ink shadow-storybookSm">
-              <div class="text-[10px] font-bold uppercase text-inkMuted leading-none">Due ${escapeHtml(dueStr)}</div>
-              <div class="font-display font-bold text-sm sm:text-base ${textColor} leading-tight">${timeLabel}</div>
+            <div class="quest-due-box">
+              <div style="font-size:0.66rem; font-weight:700; text-transform:uppercase; color:var(--ss-muted);">DUE ${escapeHtml(dueStr)}</div>
+              <div style="font-size:0.95rem; font-weight:800; color:${dueColor};">${timeLabel}</div>
             </div>
           </div>
 
-          <div class="w-full h-3 bg-parchmentDeep rounded-full border-2 border-ink overflow-hidden mb-3">
-            <div class="h-full ${barColor} transition-all duration-300" style="width:${barPct}%;"></div>
+          <div class="quest-progress-track">
+            <div class="quest-progress-fill" style="width:${barPct}%; background:${barColor};"></div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-              <span class="bg-goldLight px-2.5 py-0.5 rounded-xl border-2 border-ink">+35 Gold</span>
-              <span class="bg-plumLight px-2.5 py-0.5 rounded-xl border-2 border-ink">+45 XP</span>
-              <span class="bg-emeraldLight px-2.5 py-0.5 rounded-xl border-2 border-ink">+12 HP</span>
+          <div class="quest-card-footer">
+            <div class="reward-chips">
+              <span class="reward-chip">+35 Gold</span>
+              <span class="reward-chip">+45 XP</span>
+              <span class="reward-chip hp">+12 HP</span>
             </div>
 
-            <button type="button" onclick="completeQuestAssignment(${asg.assignment_id})" ${rpgState.hp <= 0 ? 'disabled' : ''} class="storybook-btn px-4 py-1.5 rounded-xl bg-emeraldGrass text-white font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
-              <span>✓</span> Complete Quest
+            <button type="button" onclick="completeQuestAssignment(${asg.assignment_id})" ${rpgState.hp <= 0 ? 'disabled' : ''} class="rpg-btn sage-btn">
+              ✓ Complete Quest
             </button>
           </div>
         </article>
@@ -460,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
     heroSwordArm.setAttribute('transform', 'rotate(-45 124 96)');
     setTimeout(() => updateHeroVisualState(), 680);
 
-    spawnCombatPopup(`+${earnedGold} Gold • +${earnedXp} XP`, 'text-royalGold');
+    spawnCombatPopup(`+${earnedGold} Gold • +${earnedXp} XP`, '#9c6b32');
     showToast(`🏆 Assignment Completed! +${earnedGold} Gold, +${earnedXp} XP & +12 HP!`);
 
     await loadAssignments();
@@ -479,19 +463,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const disabled = isOwned || !canAfford || (item.type === 'consumable' && rpgState.hp >= rpgState.maxHp);
 
       return `
-        <div class="storybook-card rounded-3xl ${item.bg} p-4 flex flex-col justify-between gap-3">
+        <div class="shop-card">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-2xl">${item.icon}</span>
-              <span class="font-display font-bold text-[11px] uppercase px-2 py-0.5 rounded-full bg-parchment border-2 border-ink">
-                ${item.type === 'upgrade' ? 'Gear Upgrade' : 'Healing Item'}
-              </span>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <span style="font-size:1.5rem;">${item.icon}</span>
+              <span class="quest-subject-tag">${item.type === 'upgrade' ? 'Gear Upgrade' : 'Healing Item'}</span>
             </div>
-            <h3 class="font-display font-bold text-base text-ink mb-0.5">${item.name}</h3>
-            <p class="text-xs text-ink/85">${item.desc}</p>
+            <h4 style="font-family:'Playfair Display',serif; margin:0 0 4px; font-size:1rem;">${item.name}</h4>
+            <p style="font-size:0.78rem; color:var(--ss-muted); margin:0;">${item.desc}</p>
           </div>
           <button type="button" onclick="buyShopItem('${item.id}')" ${disabled ? 'disabled' : ''}
-            class="storybook-btn w-full py-2 px-3 rounded-xl ${isOwned ? 'bg-emeraldLight' : 'bg-royalGold'} font-display font-bold text-xs text-ink">
+            class="rpg-btn ${isOwned ? 'ghost-pill' : 'gold-btn'}" style="width:100%;">
             ${btnLabel}
           </button>
         </div>
@@ -565,25 +547,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewShop = document.getElementById('view-shop');
 
   tabQuests.addEventListener('click', () => {
-    tabQuests.className = 'px-4 py-1.5 rounded-xl font-display font-bold text-sm bg-royalGold border-2 border-ink text-ink transition';
-    tabShop.className = 'px-4 py-1.5 rounded-xl font-display font-bold text-sm text-inkMuted hover:text-ink transition';
-    viewQuests.classList.remove('hidden');
-    viewShop.classList.add('hidden');
+    tabQuests.classList.add('active');
+    tabShop.classList.remove('active');
+    viewQuests.classList.remove('hidden-el');
+    viewShop.classList.add('hidden-el');
   });
 
   tabShop.addEventListener('click', () => {
-    tabShop.className = 'px-4 py-1.5 rounded-xl font-display font-bold text-sm bg-royalGold border-2 border-ink text-ink transition';
-    tabQuests.className = 'px-4 py-1.5 rounded-xl font-display font-bold text-sm text-inkMuted hover:text-ink transition';
-    viewShop.classList.remove('hidden');
-    viewQuests.classList.add('hidden');
+    tabShop.classList.add('active');
+    tabQuests.classList.remove('active');
+    viewShop.classList.remove('hidden-el');
+    viewQuests.classList.add('hidden-el');
     renderShop();
   });
 
   document.getElementById('btn-sound-toggle').addEventListener('click', () => {
     rpgState.soundEnabled = !rpgState.soundEnabled;
     saveRpgState();
-    document.getElementById('icon-sound-on').classList.toggle('hidden', !rpgState.soundEnabled);
-    document.getElementById('icon-sound-off').classList.toggle('hidden', rpgState.soundEnabled);
+    document.getElementById('sound-icon-label').textContent = rpgState.soundEnabled ? '🔊' : '🔇';
   });
 
   // ==========================================

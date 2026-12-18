@@ -5,86 +5,340 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Academics &amp; Quest Arena | StudentSphere</title>
   <link rel="stylesheet" href="css/style.css" />
-
-  <!-- Tailwind CSS (Preflight disabled so existing style.css sidebar & tables stay untouched) -->
-  <script>
-    window.tailwind = {
-      config: {
-        corePlugins: { preflight: false },
-        theme: {
-          extend: {
-            fontFamily: {
-              display: ['Fredoka', 'sans-serif'],
-              sans: ['Plus Jakarta Sans', 'sans-serif'],
-            },
-            colors: {
-              parchment: '#FBF5E6',
-              parchmentDeep: '#F2E7CE',
-              ink: '#261A12',
-              inkMuted: '#685344',
-              emeraldGrass: '#2E9E66',
-              emeraldLight: '#BCEAD0',
-              cobaltSky: '#2E78C7',
-              cobaltLight: '#CBE2FA',
-              royalGold: '#F3B429',
-              goldLight: '#FDE9B0',
-              crimson: '#D94336',
-              crimsonLight: '#FAD2CE',
-              marigold: '#E8832A',
-              plum: '#7A54B5',
-              plumLight: '#E5DAFA',
-            },
-            boxShadow: {
-              storybook: '0 6px 0 #261A12',
-              storybookSm: '0 3px 0 #261A12',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
 
   <style>
-    .rpg-arena * {
-      box-sizing: border-box;
+    :root {
+      --ss-parchment: #f7f3eb;
+      --ss-parchment-deep: #ece3d2;
+      --ss-cream: #fffdf9;
+      --ss-espresso: #1f1c18;
+      --ss-muted: #6e6456;
+      --ss-border: #d8ccb8;
+      --ss-gold: #c9965b;
+      --ss-gold-soft: #f3e4cc;
+      --ss-sage: #2e7d5b;
+      --ss-sage-soft: #dceee4;
+      --ss-terracotta: #b84a39;
+      --ss-terracotta-soft: #f6dfd9;
+      --ss-amber: #c47a27;
+      --ss-plum: #6b4c9a;
+      --ss-plum-soft: #ebe3f7;
     }
 
-    .storybook-card {
-      border: 3px solid #261A12;
-      box-shadow: 0 6px 0 #261A12;
+    .rpg-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }
 
-    .storybook-btn {
-      border: 3px solid #261A12;
-      box-shadow: 0 4px 0 #261A12;
+    .rpg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ss-parchment);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ss-espresso);
+      box-shadow: 0 2px 0 var(--ss-espresso);
+    }
+
+    .rpg-pill.gold { background: var(--ss-gold-soft); }
+    .rpg-pill.plum { background: var(--ss-plum-soft); color: var(--ss-plum); }
+
+    .rpg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--ss-espresso);
+      color: var(--ss-parchment);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.15s ease;
+      box-shadow: 0 2px 0 rgba(31, 28, 24, 0.35);
+      transition: transform 0.14s ease, background 0.15s ease;
     }
 
-    .storybook-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 #261A12;
+    .rpg-btn:hover:not(:disabled) {
+      background: #353029;
+      transform: translateY(-1px);
     }
 
-    .storybook-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #261A12;
+    .rpg-btn.gold-btn {
+      background: var(--ss-gold);
+      color: var(--ss-espresso);
     }
 
-    .storybook-btn:disabled {
-      opacity: 0.55;
+    .rpg-btn.gold-btn:hover:not(:disabled) {
+      background: #b88449;
+    }
+
+    .rpg-btn.sage-btn {
+      background: var(--ss-sage);
+      color: #ffffff;
+      border-color: #1e573e;
+    }
+
+    .rpg-btn.sage-btn:hover:not(:disabled) {
+      background: #24664a;
+    }
+
+    .rpg-btn.ghost-pill {
+      background: var(--ss-parchment);
+      color: var(--ss-espresso);
+    }
+
+    .rpg-btn:disabled {
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
+    /* Arena Grid */
+    .quest-arena-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .quest-arena-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Hero Stage Card (Matches StudentSphere Parchment Card + Espresso Border) */
+    .hero-card {
+      background: var(--ss-parchment);
+      border: 1.5px solid var(--ss-border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(31, 28, 24, 0.06);
+      position: relative;
+    }
+
+    /* Warm Editorial Golden-Hour Sky & Sage Meadow */
+    .meadow-stage {
+      position: relative;
+      height: 270px;
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #efe2c8 0%, #f7ebd3 58%, #dfcfb0 100%);
+      border-bottom: 1.5px solid var(--ss-border);
+      user-select: none;
+    }
+
+    .stage-top-bar {
+      position: relative;
+      z-index: 20;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .condition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--ss-cream);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ss-espresso);
+    }
+
+    .condition-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ss-sage);
+      display: inline-block;
+    }
+
+    .condition-dot.fatigued { background: var(--ss-amber); }
+    .condition-dot.critical { background: var(--ss-terracotta); animation: pulseDot 1s infinite; }
+    .condition-dot.ko { background: var(--ss-espresso); }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    .equipped-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gear-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--ss-cream);
+      border: 1.5px solid var(--ss-espresso);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    /* Sun & Clouds */
+    .meadow-sun {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #e2b068;
+      border: 2px solid var(--ss-espresso);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .meadow-sun-core {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f5d89e;
+    }
+
+    .cloud-svg {
+      position: absolute;
+      color: var(--ss-cream);
+    }
+
+    .hill-back-left {
+      position: absolute;
+      bottom: 44px;
+      left: -35px;
+      width: 240px;
+      height: 115px;
+      border-radius: 50%;
+      background: #7c9a76;
+      border-top: 2px solid var(--ss-espresso);
+    }
+
+    .hill-back-right {
+      position: absolute;
+      bottom: 38px;
+      right: -40px;
+      width: 260px;
+      height: 125px;
+      border-radius: 50%;
+      background: #678762;
+      border-top: 2px solid var(--ss-espresso);
+    }
+
+    .meadow-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #4e734c;
+      border-top: 2px solid var(--ss-espresso);
+      display: flex;
+      justify-content: space-around;
+      padding-top: 6px;
+      font-size: 0.85rem;
+    }
+
+    .campfire-box {
+      position: absolute;
+      bottom: 44px;
+      right: 24px;
+      z-index: 10;
+    }
+
+    .damage-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: rgba(184, 74, 57, 0);
+      transition: background 0.15s ease;
+    }
+
+    .combat-popups {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .combat-popup-tag {
+      position: absolute;
+      left: 50%;
+      top: 76px;
+      transform: translateX(-50%);
+      background: var(--ss-cream);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 var(--ss-espresso);
+      transition: all 0.7s ease-out;
+    }
+
+    .hero-center {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-speech-tag {
+      background: var(--ss-cream);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ss-espresso);
+      white-space: nowrap;
+      box-shadow: 0 2px 0 var(--ss-espresso);
+    }
+
+    .hero-sprite-box {
+      width: 152px;
+      height: 164px;
+      position: relative;
+      transform-origin: bottom center;
+    }
+
+    .hidden-el { display: none !important; }
+
+    /* Hero Animations */
     @keyframes cloudDrift {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(22px); }
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(18px); }
     }
     .animate-cloud-1 { animation: cloudDrift 11s ease-in-out infinite; }
     .animate-cloud-2 { animation: cloudDrift 15s ease-in-out infinite reverse; }
@@ -102,32 +356,32 @@
     .hero-state-fatigued { animation: heroFatigued 1.15s ease-in-out infinite; }
 
     @keyframes heroCritical {
-      0%, 100% { transform: translate(0px, 16px) rotate(-10deg) scale(1.05, 0.9); }
-      25% { transform: translate(-2.5px, 17px) rotate(-12deg) scale(1.05, 0.9); }
-      75% { transform: translate(2.5px, 16px) rotate(-8deg) scale(1.05, 0.9); }
+      0%, 100% { transform: translate(0, 14px) rotate(-10deg) scale(1.05, 0.9); }
+      25% { transform: translate(-2.5px, 15px) rotate(-12deg) scale(1.05, 0.9); }
+      75% { transform: translate(2.5px, 14px) rotate(-8deg) scale(1.05, 0.9); }
     }
     .hero-state-critical { animation: heroCritical 0.42s ease-in-out infinite; }
 
     @keyframes heroKnockout {
       0% { transform: translateY(0) rotate(0deg); }
-      35% { transform: translateY(-28px) rotate(-45deg); }
-      100% { transform: translate(12px, 34px) rotate(-88deg); }
+      35% { transform: translateY(-24px) rotate(-45deg); }
+      100% { transform: translate(12px, 32px) rotate(-88deg); }
     }
     .hero-state-ko { animation: heroKnockout 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
     @keyframes stageShake {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-8px, 3px); }
-      40% { transform: translate(8px, -3px); }
-      60% { transform: translate(-6px, -2px); }
-      80% { transform: translate(6px, 2px); }
+      20% { transform: translate(-7px, 2px); }
+      40% { transform: translate(7px, -2px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 2px); }
     }
     .shake-stage { animation: stageShake 0.4s ease-in-out; }
 
     @keyframes victoryLeap {
       0% { transform: translateY(0) scale(1, 1); }
-      35% { transform: translateY(-34px) scale(0.92, 1.1); }
-      70% { transform: translateY(0) scale(1.12, 0.88); }
+      35% { transform: translateY(-30px) scale(0.92, 1.1); }
+      70% { transform: translateY(0) scale(1.1, 0.9); }
       100% { transform: translateY(0) scale(1, 1); }
     }
     .animate-victory-leap { animation: victoryLeap 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -135,28 +389,307 @@
     @keyframes sweatDropFall {
       0% { transform: translateY(0) scale(0.8); opacity: 0; }
       25% { opacity: 1; }
-      100% { transform: translateY(26px) scale(1.05); opacity: 0; }
+      100% { transform: translateY(24px) scale(1.05); opacity: 0; }
     }
     .sweat-drop { animation: sweatDropFall 1.3s ease-in infinite; }
 
     @keyframes ghostFloat {
       0% { transform: translateY(0) scale(0.9); opacity: 0.9; }
-      50% { transform: translateY(-24px) translateX(6px) scale(1); opacity: 0.75; }
-      100% { transform: translateY(-48px) translateX(-4px) scale(0.85); opacity: 0; }
+      50% { transform: translateY(-22px) translateX(6px) scale(1); opacity: 0.75; }
+      100% { transform: translateY(-44px) translateX(-4px) scale(0.85); opacity: 0; }
     }
     .ghost-soul { animation: ghostFloat 2.4s ease-out infinite; }
 
-    @keyframes criticalPulse {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(217, 67, 54, 0); }
-      50% { box-shadow: inset 0 0 28px 6px rgba(217, 67, 54, 0.35); }
+    /* Knockout Overlay */
+    .ko-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(31, 28, 24, 0.62);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
     }
-    .critical-vignette { animation: criticalPulse 1.1s ease-in-out infinite; }
 
-    @media (max-width: 640px) {
-      .rpg-arena .hero-speech-bubble {
-        font-size: 11px;
-        padding: 3px 9px;
-      }
+    .ko-modal {
+      background: var(--ss-cream);
+      border: 2px solid var(--ss-espresso);
+      border-radius: 18px;
+      padding: 16px;
+      max-width: 270px;
+      width: 100%;
+      box-shadow: 0 6px 0 var(--ss-espresso);
+    }
+
+    /* Vitals Panel (Health & XP Bars) */
+    .vitals-panel {
+      background: var(--ss-cream);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .vital-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ss-espresso);
+      letter-spacing: 0.02em;
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 22px;
+      background: var(--ss-parchment-deep);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      padding: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ss-sage);
+      transition: width 0.35s ease, background-color 0.3s ease;
+    }
+
+    .hp-fill.fatigued { background: var(--ss-gold); }
+    .hp-fill.critical { background: var(--ss-terracotta); }
+
+    .hp-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-evenly;
+      pointer-events: none;
+    }
+
+    .hp-ticks span {
+      width: 1.5px;
+      height: 100%;
+      background: rgba(31, 28, 24, 0.2);
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 11px;
+      background: var(--ss-parchment-deep);
+      border: 1.5px solid var(--ss-espresso);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: var(--ss-plum);
+      transition: width 0.35s ease;
+    }
+
+    /* Right Column: Quest Tabs & Cards */
+    .quest-board-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quest-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: var(--ss-parchment-deep);
+      border: 1.5px solid var(--ss-border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-pill {
+      border: none;
+      background: transparent;
+      color: var(--ss-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-pill.active {
+      background: var(--ss-espresso);
+      color: var(--ss-parchment);
+    }
+
+    .quest-item-card {
+      background: var(--ss-cream);
+      border: 1.5px solid var(--ss-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(31, 28, 24, 0.04);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .quest-item-card:hover {
+      border-color: var(--ss-gold);
+    }
+
+    .quest-item-card.urgent {
+      background: #fdf6f4;
+      border-color: #d99b8f;
+    }
+
+    .quest-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .quest-subject-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--ss-gold-soft);
+      color: var(--ss-espresso);
+      border: 1px solid #d8be94;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .quest-urgent-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--ss-terracotta);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .quest-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ss-espresso);
+      margin: 6px 0 2px;
+    }
+
+    .quest-due-box {
+      background: var(--ss-parchment);
+      border: 1.5px solid var(--ss-border);
+      border-radius: 12px;
+      padding: 6px 12px;
+      text-align: right;
+    }
+
+    .quest-progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--ss-parchment-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .quest-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .quest-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reward-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .reward-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ss-border);
+      background: var(--ss-parchment);
+      color: var(--ss-espresso);
+    }
+
+    .reward-chip.hp {
+      background: var(--ss-sage-soft);
+      border-color: #b4d8c5;
+      color: #1f5c42;
+    }
+
+    /* Loot Shop Grid */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .shop-card {
+      background: var(--ss-parchment);
+      border: 1.5px solid var(--ss-border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Toast Notification */
+    .rpg-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: var(--ss-espresso);
+      color: var(--ss-parchment);
+      border: 1.5px solid var(--ss-gold);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .rpg-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
@@ -165,285 +698,255 @@
     <aside class="sidebar" id="sidebar"></aside>
 
     <main class="main-area">
-      <!-- Top Header with RPG HUD -->
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <!-- Top Header + RPG HUD -->
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:22px;">
         <div class="greeting-header" style="margin-bottom:0;">
           <h1>Academic Quest Arena</h1>
           <p>Conquer assignment deadlines to level up your hero, manage subjects, and plan your study timetable.</p>
         </div>
 
-        <!-- RPG Treasury, Level & Sound HUD -->
-        <div class="rpg-arena flex flex-wrap items-center gap-2 sm:gap-3">
-          <button id="btn-test-pressure" type="button" class="storybook-btn bg-cobaltLight hover:bg-cobaltSky hover:text-white px-3 py-1.5 rounded-xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5" title="Simulate deadline pressure (-15 HP) to preview hero states">
-            <span>⚡</span>
-            <span>Test Pressure</span>
+        <div class="rpg-hud">
+          <button id="btn-test-pressure" type="button" class="rpg-btn ghost-pill" title="Simulate deadline pressure (-20 HP)">
+            ⚡ Test Pressure
           </button>
-
-          <div class="flex items-center gap-1.5 bg-goldLight px-3 py-1.5 rounded-xl border-[3px] border-ink shadow-storybookSm">
-            <span class="w-5 h-5 rounded-full bg-royalGold border-2 border-ink flex items-center justify-center font-display font-bold text-[11px] text-ink">$</span>
-            <span id="hud-gold" class="font-display font-bold text-sm sm:text-base text-ink">80</span>
+          <div class="rpg-pill gold">
+            <span>🪙</span>
+            <span id="hud-gold">80</span> Gold
           </div>
-
-          <div class="flex items-center gap-1.5 bg-plumLight px-3 py-1.5 rounded-xl border-[3px] border-ink shadow-storybookSm">
-            <span class="font-display font-bold text-xs uppercase text-plum">LVL</span>
-            <span id="hud-level" class="font-display font-bold text-sm sm:text-base text-ink">1</span>
+          <div class="rpg-pill plum">
+            <span>LVL</span>
+            <span id="hud-level">1</span>
           </div>
-
-          <button id="btn-sound-toggle" type="button" aria-label="Toggle RPG sound effects" class="storybook-btn bg-emeraldLight p-2 rounded-xl text-ink" title="Toggle Sound Effects">
-            <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-            </svg>
-            <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-            </svg>
+          <button id="btn-sound-toggle" type="button" class="rpg-btn ghost-pill" style="padding:7px 11px;" title="Toggle RPG Sound Effects">
+            <span id="sound-icon-label">🔊</span>
           </button>
         </div>
       </div>
 
       <!-- =========================================================
-           SECTION 1: QUESTKEEPER RPG HERO STAGE & LIVE QUEST BOARD
+           SECTION 1: EDITORIAL QUEST ARENA & LIVE ASSIGNMENT QUESTS
            ========================================================= -->
-      <section class="rpg-arena grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-8">
+      <section class="quest-arena-grid">
 
-        <!-- LEFT COLUMN (5 cols): Animated RPG Hero Meadow Stage -->
-        <div class="lg:col-span-5 space-y-4">
-          <div id="hero-stage-card" class="storybook-card rounded-[2rem] overflow-hidden bg-[#9BD2F5] relative">
-
-            <!-- Top Status Banner -->
-            <div class="relative z-20 p-4 flex items-center justify-between gap-2">
-              <span id="hero-condition-badge" class="inline-flex items-center gap-2 bg-parchment px-3 py-1 rounded-full border-[3px] border-ink shadow-storybookSm font-display font-bold text-xs text-ink">
-                <span id="condition-dot" class="w-2.5 h-2.5 rounded-full bg-emeraldGrass"></span>
+        <!-- LEFT: Hero Meadow Card & Vitals -->
+        <div id="hero-stage-card" class="hero-card">
+          <div class="meadow-stage">
+            <div class="stage-top-bar">
+              <span class="condition-pill">
+                <span id="condition-dot" class="condition-dot"></span>
                 <span id="condition-text">VIGOROUS &amp; READY</span>
               </span>
-              <div id="equipped-badges" class="flex items-center gap-1.5"></div>
+              <div id="equipped-badges" class="equipped-row"></div>
             </div>
 
-            <!-- Sunlit Meadow Canvas + Hero SVG -->
-            <div class="relative h-64 sm:h-72 w-full overflow-hidden select-none">
-              <div class="absolute top-3 right-6 w-14 h-14 rounded-full bg-royalGold border-[3px] border-ink flex items-center justify-center">
-                <div class="w-9 h-9 rounded-full bg-goldLight/70"></div>
-              </div>
+            <!-- Sun & Clouds -->
+            <div class="meadow-sun"><div class="meadow-sun-core"></div></div>
+            <svg class="cloud-svg animate-cloud-1" style="top:18px; left:22px; width:88px;" viewBox="0 0 140 60" fill="currentColor">
+              <path d="M28 50h82a18 18 0 0 0 3-35.6A25 25 0 0 0 64 10a21 21 0 0 0-38 12A16 16 0 0 0 28 50z" stroke="#1f1c18" stroke-width="3"/>
+            </svg>
+            <svg class="cloud-svg animate-cloud-2" style="top:48px; right:82px; width:74px;" viewBox="0 0 140 60" fill="currentColor">
+              <path d="M28 50h82a18 18 0 0 0 3-35.6A25 25 0 0 0 64 10a21 21 0 0 0-38 12A16 16 0 0 0 28 50z" stroke="#1f1c18" stroke-width="3"/>
+            </svg>
 
-              <svg class="animate-cloud-1 absolute top-4 left-6 w-24 text-parchment" viewBox="0 0 140 60" fill="currentColor">
-                <path d="M28 50h82a18 18 0 0 0 3-35.6A25 25 0 0 0 64 10a21 21 0 0 0-38 12A16 16 0 0 0 28 50z" stroke="#261A12" stroke-width="3"/>
+            <!-- Rolling Sage Hills & Ground -->
+            <div class="hill-back-left"></div>
+            <div class="hill-back-right"></div>
+            <div class="meadow-ground">
+              <span>🌿</span><span>🌼</span><span>🌱</span><span>🌷</span><span>🌿</span>
+            </div>
+
+            <!-- Campfire -->
+            <div class="campfire-box">
+              <svg style="width:46px; height:54px; overflow:visible;" viewBox="0 0 60 70">
+                <path d="M30 8 C38 22, 46 30, 42 44 C39 52, 21 52, 18 44 C14 30, 22 22, 30 8 Z" fill="#e2a856" stroke="#1f1c18" stroke-width="3"/>
+                <path d="M30 22 C34 30, 38 35, 35 44 C33 48, 27 48, 25 44 C22 35, 26 30, 30 22 Z" fill="#b84a39"/>
+                <rect x="10" y="48" width="40" height="8" rx="4" transform="rotate(14 30 52)" fill="#6e4226" stroke="#1f1c18" stroke-width="3"/>
+                <rect x="10" y="48" width="40" height="8" rx="4" transform="rotate(-14 30 52)" fill="#8b5432" stroke="#1f1c18" stroke-width="3"/>
               </svg>
-              <svg class="animate-cloud-2 absolute top-12 right-20 w-20 text-parchment/90" viewBox="0 0 140 60" fill="currentColor">
-                <path d="M28 50h82a18 18 0 0 0 3-35.6A25 25 0 0 0 64 10a21 21 0 0 0-38 12A16 16 0 0 0 28 50z" stroke="#261A12" stroke-width="3"/>
-              </svg>
+            </div>
 
-              <div class="absolute bottom-12 -left-10 w-64 h-32 rounded-full bg-[#5BC289] border-t-[3px] border-ink"></div>
-              <div class="absolute bottom-10 -right-12 w-72 h-36 rounded-full bg-[#47B378] border-t-[3px] border-ink"></div>
+            <div id="damage-flash" class="damage-overlay"></div>
+            <div id="floating-combat-text" class="combat-popups"></div>
 
-              <div class="absolute bottom-0 inset-x-0 h-16 bg-emeraldGrass border-t-[3px] border-ink">
-                <div class="flex justify-around items-start pt-1.5 px-4 text-sm font-bold text-ink/50">
-                  <span>🌿</span><span>🌼</span><span>🌱</span><span>🌷</span><span>🌿</span>
+            <!-- Illustrated Scholar Knight -->
+            <div class="hero-center">
+              <div id="hero-speech" class="hero-speech-tag">Ready to conquer assignments!</div>
+
+              <div id="hero-animator" class="hero-state-vigorous hero-sprite-box">
+                <svg id="hero-ghost" class="hidden-el ghost-soul" style="position:absolute; top:-28px; right:8px; width:40px; height:46px; z-index:30;" viewBox="0 0 50 60">
+                  <path d="M25 6 C13 6, 8 16, 8 28 L8 50 L15 44 L21 50 L25 45 L29 50 L35 44 L42 50 L42 28 C42 16, 37 6, 25 6 Z" fill="#fffdf9" stroke="#1f1c18" stroke-width="2.5"/>
+                  <circle cx="19" cy="24" r="2.5" fill="#1f1c18"/><circle cx="31" cy="24" r="2.5" fill="#1f1c18"/>
+                  <ellipse cx="25" cy="31" rx="3" ry="4" fill="#1f1c18"/>
+                </svg>
+
+                <div id="hero-sweat-group" class="hidden-el">
+                  <svg class="sweat-drop" style="position:absolute; top:30px; left:14px; width:13px; height:16px;" viewBox="0 0 20 26">
+                    <path d="M10 2 C10 2, 18 12, 18 17 A8 8 0 0 1 2 17 C2 12, 10 2, 10 2 Z" fill="#6ba8d6" stroke="#1f1c18" stroke-width="2.2"/>
+                  </svg>
+                  <svg class="sweat-drop" style="position:absolute; top:38px; right:14px; width:11px; height:14px; animation-delay:0.65s;" viewBox="0 0 20 26">
+                    <path d="M10 2 C10 2, 18 12, 18 17 A8 8 0 0 1 2 17 C2 12, 10 2, 10 2 Z" fill="#6ba8d6" stroke="#1f1c18" stroke-width="2.2"/>
+                  </svg>
                 </div>
-              </div>
 
-              <!-- Campfire -->
-              <div class="absolute bottom-11 right-6 flex flex-col items-center">
-                <svg class="w-12 h-14 overflow-visible" viewBox="0 0 60 70">
-                  <path d="M30 8 C38 22, 46 30, 42 44 C39 52, 21 52, 18 44 C14 30, 22 22, 30 8 Z" fill="#F3B429" stroke="#261A12" stroke-width="3"/>
-                  <path d="M30 22 C34 30, 38 35, 35 44 C33 48, 27 48, 25 44 C22 35, 26 30, 30 22 Z" fill="#D94336"/>
-                  <rect x="10" y="48" width="40" height="8" rx="4" transform="rotate(14 30 52)" fill="#8B5432" stroke="#261A12" stroke-width="3"/>
-                  <rect x="10" y="48" width="40" height="8" rx="4" transform="rotate(-14 30 52)" fill="#A3663E" stroke="#261A12" stroke-width="3"/>
+                <svg viewBox="0 0 180 190" style="width:100%; height:100%; overflow:visible;">
+                  <ellipse cx="90" cy="180" rx="44" ry="8" fill="#1f1c18" opacity="0.22"/>
+                  <!-- Terracotta Scholar Cloak -->
+                  <path d="M62 86 C42 108, 36 138, 44 156 L136 156 C144 138, 138 108, 118 86 Z" fill="#b84a39" stroke="#1f1c18" stroke-width="4" stroke-linejoin="round"/>
+                  <g>
+                    <rect x="64" y="142" width="18" height="34" rx="8" fill="#5c361e" stroke="#1f1c18" stroke-width="4"/>
+                    <path d="M58 168 h26 a5 5 0 0 1 5 5 v5 h-34 v-4 a6 6 0 0 1 3 -6 z" fill="#3d2313" stroke="#1f1c18" stroke-width="3.5"/>
+                    <rect x="98" y="142" width="18" height="34" rx="8" fill="#5c361e" stroke="#1f1c18" stroke-width="4"/>
+                    <path d="M96 168 h26 a6 6 0 0 1 3 6 v4 h-34 v-5 a5 5 0 0 1 5 -5 z" fill="#3d2313" stroke="#1f1c18" stroke-width="3.5"/>
+                  </g>
+                  <!-- Deep Forest-Slate Tunic & Gold Belt -->
+                  <g>
+                    <rect x="58" y="84" width="64" height="64" rx="22" fill="#2f4f4f" stroke="#1f1c18" stroke-width="4"/>
+                    <path d="M74 84 L90 104 L106 84" fill="#f7f3eb" stroke="#1f1c18" stroke-width="3.5" stroke-linejoin="round"/>
+                    <g id="hero-scuffs" class="hidden-el" opacity="0.55">
+                      <path d="M68 112 l8 4 m-6 3 l7 -3" stroke="#1f1c18" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M104 118 l9 3 m-7 3 l6 -4" stroke="#1f1c18" stroke-width="2.5" stroke-linecap="round"/>
+                    </g>
+                    <rect x="58" y="124" width="64" height="12" fill="#4e2d18" stroke="#1f1c18" stroke-width="3.5"/>
+                    <rect x="81" y="121" width="18" height="18" rx="4" fill="#d4a359" stroke="#1f1c18" stroke-width="3.5"/>
+                  </g>
+                  <!-- Left Arm + Gold Emblem Shield -->
+                  <g id="hero-shield-arm" transform="rotate(0 56 96)">
+                    <rect x="38" y="92" width="22" height="36" rx="11" fill="#2f4f4f" stroke="#1f1c18" stroke-width="4"/>
+                    <path d="M24 96 L56 96 L56 124 C56 140, 40 150, 40 150 C40 150, 24 140, 24 124 Z" fill="#d4a359" stroke="#1f1c18" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M32 104 L48 104 L48 122 C48 132, 40 139, 40 139 C40 139, 32 132, 32 122 Z" fill="#2f4f4f" stroke="#1f1c18" stroke-width="2.5"/>
+                  </g>
+                  <!-- Right Arm + Sword -->
+                  <g id="hero-sword-arm" transform="rotate(0 124 96)">
+                    <g>
+                      <path d="M134 38 L142 26 L150 38 L150 96 L134 96 Z" fill="#efeae0" stroke="#1f1c18" stroke-width="3.5" stroke-linejoin="round"/>
+                      <line x1="142" y1="36" x2="142" y2="92" stroke="#9e9382" stroke-width="2.5"/>
+                      <rect x="128" y="94" width="28" height="8" rx="4" fill="#d4a359" stroke="#1f1c18" stroke-width="3.2"/>
+                      <rect x="138" y="102" width="8" height="14" rx="3" fill="#5c361e" stroke="#1f1c18" stroke-width="3"/>
+                    </g>
+                    <rect x="120" y="92" width="24" height="34" rx="11" fill="#2f4f4f" stroke="#1f1c18" stroke-width="4"/>
+                    <circle cx="136" cy="112" r="9" fill="#d4a359" stroke="#1f1c18" stroke-width="3.5"/>
+                  </g>
+                  <!-- Head & Expressions -->
+                  <g>
+                    <path d="M52 54 C48 30, 68 16, 90 16 C112 16, 132 30, 128 54 Z" fill="#4a2b18" stroke="#1f1c18" stroke-width="4"/>
+                    <rect x="56" y="34" width="68" height="54" rx="26" fill="#f7cfb0" stroke="#1f1c18" stroke-width="4"/>
+                    <path d="M56 46 C64 32, 76 38, 84 28 C90 38, 102 32, 110 42 C116 34, 122 40, 124 46 C116 24, 64 24, 56 46 Z" fill="#5c361e" stroke="#1f1c18" stroke-width="3.5" stroke-linejoin="round"/>
+                    <g id="hero-crown" class="hidden-el">
+                      <path d="M64 24 L68 8 L82 18 L90 4 L98 18 L112 8 L116 24 Z" fill="#d4a359" stroke="#1f1c18" stroke-width="3.5" stroke-linejoin="round"/>
+                      <circle cx="90" cy="17" r="3" fill="#b84a39"/>
+                    </g>
+                    <g id="hero-bandage" class="hidden-el">
+                      <rect x="64" y="42" width="24" height="10" rx="3" transform="rotate(-12 76 47)" fill="#f7f3eb" stroke="#1f1c18" stroke-width="2.5"/>
+                      <line x1="73" y1="43" x2="75" y2="51" stroke="#b84a39" stroke-width="2"/>
+                      <line x1="78" y1="42" x2="80" y2="50" stroke="#b84a39" stroke-width="2"/>
+                    </g>
+                    <g id="face-vigorous">
+                      <circle cx="76" cy="58" r="4.5" fill="#1f1c18"/><circle cx="77.5" cy="56.5" r="1.6" fill="#ffffff"/>
+                      <circle cx="104" cy="58" r="4.5" fill="#1f1c18"/><circle cx="105.5" cy="56.5" r="1.6" fill="#ffffff"/>
+                      <ellipse cx="68" cy="67" rx="5" ry="3" fill="#d97b66" opacity="0.45"/>
+                      <ellipse cx="112" cy="67" rx="5" ry="3" fill="#d97b66" opacity="0.45"/>
+                      <path d="M82 69 Q90 77 98 69" fill="none" stroke="#1f1c18" stroke-width="3.5" stroke-linecap="round"/>
+                    </g>
+                    <g id="face-fatigued" class="hidden-el">
+                      <line x1="69" y1="53" x2="82" y2="56" stroke="#1f1c18" stroke-width="3" stroke-linecap="round"/>
+                      <line x1="111" y1="53" x2="98" y2="56" stroke="#1f1c18" stroke-width="3" stroke-linecap="round"/>
+                      <circle cx="76" cy="60" r="4" fill="#1f1c18"/><circle cx="104" cy="60" r="4" fill="#1f1c18"/>
+                      <path d="M81 73 Q86 69 90 73 Q94 77 99 73" fill="none" stroke="#1f1c18" stroke-width="3.2" stroke-linecap="round"/>
+                    </g>
+                    <g id="face-critical" class="hidden-el">
+                      <path d="M70 61 L81 57 L70 53" fill="none" stroke="#1f1c18" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M110 61 L99 57 L110 53" fill="none" stroke="#1f1c18" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <ellipse cx="90" cy="73" rx="8" ry="5" fill="#b84a39" stroke="#1f1c18" stroke-width="2.8"/>
+                    </g>
+                    <g id="face-ko" class="hidden-el">
+                      <path d="M71 53 L81 63 M81 53 L71 63" stroke="#1f1c18" stroke-width="3.5" stroke-linecap="round"/>
+                      <path d="M99 53 L109 63 M109 53 L99 63" stroke="#1f1c18" stroke-width="3.5" stroke-linecap="round"/>
+                      <circle cx="90" cy="74" r="5" fill="#1f1c18"/>
+                    </g>
+                  </g>
                 </svg>
               </div>
+            </div>
 
-              <div id="damage-flash" class="pointer-events-none absolute inset-0 bg-crimson/0 transition-colors duration-150"></div>
-              <div id="floating-combat-text" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
-
-              <!-- Illustrated Hero -->
-              <div id="hero-wrapper" class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
-                <div id="hero-speech" class="hero-speech-bubble mb-1 bg-parchment border-[2.5px] border-ink rounded-2xl px-3 py-1 font-display font-bold text-xs text-ink shadow-storybookSm whitespace-nowrap">
-                  Ready to conquer assignments!
-                </div>
-
-                <div id="hero-animator" class="hero-state-vigorous origin-bottom relative w-40 h-44">
-                  <svg id="hero-ghost" class="hidden ghost-soul absolute -top-8 right-2 w-11 h-12 z-30" viewBox="0 0 50 60">
-                    <path d="M25 6 C13 6, 8 16, 8 28 L8 50 L15 44 L21 50 L25 45 L29 50 L35 44 L42 50 L42 28 C42 16, 37 6, 25 6 Z" fill="#FFFFFF" fill-opacity="0.9" stroke="#261A12" stroke-width="2.5"/>
-                    <circle cx="19" cy="24" r="2.5" fill="#261A12"/><circle cx="31" cy="24" r="2.5" fill="#261A12"/>
-                    <ellipse cx="25" cy="31" rx="3" ry="4" fill="#261A12"/>
-                  </svg>
-
-                  <div id="hero-sweat-group" class="hidden">
-                    <svg class="sweat-drop absolute top-8 left-4 w-3.5 h-4" viewBox="0 0 20 26">
-                      <path d="M10 2 C10 2, 18 12, 18 17 A8 8 0 0 1 2 17 C2 12, 10 2, 10 2 Z" fill="#5BB5F2" stroke="#261A12" stroke-width="2.2"/>
-                    </svg>
-                    <svg class="sweat-drop absolute top-10 right-4 w-3 h-4" style="animation-delay:0.65s;" viewBox="0 0 20 26">
-                      <path d="M10 2 C10 2, 18 12, 18 17 A8 8 0 0 1 2 17 C2 12, 10 2, 10 2 Z" fill="#5BB5F2" stroke="#261A12" stroke-width="2.2"/>
-                    </svg>
-                  </div>
-
-                  <svg id="hero-svg" viewBox="0 0 180 190" class="w-full h-full overflow-visible">
-                    <ellipse cx="90" cy="180" rx="44" ry="8" fill="#261A12" opacity="0.25"/>
-                    <path id="hero-cape" d="M62 86 C42 108, 36 138, 44 156 L136 156 C144 138, 138 108, 118 86 Z" fill="#D94336" stroke="#261A12" stroke-width="4" stroke-linejoin="round"/>
-                    <g id="hero-legs">
-                      <rect x="64" y="142" width="18" height="34" rx="8" fill="#6E4226" stroke="#261A12" stroke-width="4"/>
-                      <path d="M58 168 h26 a5 5 0 0 1 5 5 v5 h-34 v-4 a6 6 0 0 1 3 -6 z" fill="#4E2D18" stroke="#261A12" stroke-width="3.5"/>
-                      <rect x="98" y="142" width="18" height="34" rx="8" fill="#6E4226" stroke="#261A12" stroke-width="4"/>
-                      <path d="M96 168 h26 a6 6 0 0 1 3 6 v4 h-34 v-5 a5 5 0 0 1 5 -5 z" fill="#4E2D18" stroke="#261A12" stroke-width="3.5"/>
-                    </g>
-                    <g id="hero-body">
-                      <rect x="58" y="84" width="64" height="64" rx="22" fill="#2E78C7" stroke="#261A12" stroke-width="4"/>
-                      <path d="M74 84 L90 104 L106 84" fill="#FBF5E6" stroke="#261A12" stroke-width="3.5" stroke-linejoin="round"/>
-                      <g id="hero-scuffs" class="hidden" opacity="0.55">
-                        <path d="M68 112 l8 4 m-6 3 l7 -3" stroke="#261A12" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M104 118 l9 3 m-7 3 l6 -4" stroke="#261A12" stroke-width="2.5" stroke-linecap="round"/>
-                      </g>
-                      <rect x="58" y="124" width="64" height="12" fill="#5C361E" stroke="#261A12" stroke-width="3.5"/>
-                      <rect x="81" y="121" width="18" height="18" rx="4" fill="#F3B429" stroke="#261A12" stroke-width="3.5"/>
-                    </g>
-                    <g id="hero-shield-arm" transform="rotate(0 56 96)">
-                      <rect x="38" y="92" width="22" height="36" rx="11" fill="#2E78C7" stroke="#261A12" stroke-width="4"/>
-                      <path d="M24 96 L56 96 L56 124 C56 140, 40 150, 40 150 C40 150, 24 140, 24 124 Z" fill="#F3B429" stroke="#261A12" stroke-width="4" stroke-linejoin="round"/>
-                      <path d="M32 104 L48 104 L48 122 C48 132, 40 139, 40 139 C40 139, 32 132, 32 122 Z" fill="#2E78C7" stroke="#261A12" stroke-width="2.5"/>
-                    </g>
-                    <g id="hero-sword-arm" transform="rotate(0 124 96)">
-                      <g id="hero-sword">
-                        <path d="M134 38 L142 26 L150 38 L150 96 L134 96 Z" fill="#E9EEF5" stroke="#261A12" stroke-width="3.5" stroke-linejoin="round"/>
-                        <line x1="142" y1="36" x2="142" y2="92" stroke="#9BB0C9" stroke-width="2.5"/>
-                        <rect x="128" y="94" width="28" height="8" rx="4" fill="#F3B429" stroke="#261A12" stroke-width="3.2"/>
-                        <rect x="138" y="102" width="8" height="14" rx="3" fill="#6E4226" stroke="#261A12" stroke-width="3"/>
-                      </g>
-                      <rect x="120" y="92" width="24" height="34" rx="11" fill="#2E78C7" stroke="#261A12" stroke-width="4"/>
-                      <circle cx="136" cy="112" r="9" fill="#F3B429" stroke="#261A12" stroke-width="3.5"/>
-                    </g>
-                    <g id="hero-head">
-                      <path d="M52 54 C48 30, 68 16, 90 16 C112 16, 132 30, 128 54 Z" fill="#5A331C" stroke="#261A12" stroke-width="4"/>
-                      <rect x="56" y="34" width="68" height="54" rx="26" fill="#FAD3B4" stroke="#261A12" stroke-width="4"/>
-                      <path d="M56 46 C64 32, 76 38, 84 28 C90 38, 102 32, 110 42 C116 34, 122 40, 124 46 C116 24, 64 24, 56 46 Z" fill="#6E3F24" stroke="#261A12" stroke-width="3.5" stroke-linejoin="round"/>
-                      <g id="hero-crown" class="hidden">
-                        <path d="M64 24 L68 8 L82 18 L90 4 L98 18 L112 8 L116 24 Z" fill="#F3B429" stroke="#261A12" stroke-width="3.5" stroke-linejoin="round"/>
-                        <circle cx="90" cy="17" r="3" fill="#D94336"/>
-                      </g>
-                      <g id="hero-bandage" class="hidden">
-                        <rect x="64" y="42" width="24" height="10" rx="3" transform="rotate(-12 76 47)" fill="#FBF5E6" stroke="#261A12" stroke-width="2.5"/>
-                        <line x1="73" y1="43" x2="75" y2="51" stroke="#D94336" stroke-width="2"/>
-                        <line x1="78" y1="42" x2="80" y2="50" stroke="#D94336" stroke-width="2"/>
-                      </g>
-                      <g id="face-vigorous">
-                        <circle cx="76" cy="58" r="4.5" fill="#261A12"/><circle cx="77.5" cy="56.5" r="1.6" fill="#FFFFFF"/>
-                        <circle cx="104" cy="58" r="4.5" fill="#261A12"/><circle cx="105.5" cy="56.5" r="1.6" fill="#FFFFFF"/>
-                        <ellipse cx="68" cy="67" rx="5" ry="3" fill="#F27D6B" opacity="0.5"/>
-                        <ellipse cx="112" cy="67" rx="5" ry="3" fill="#F27D6B" opacity="0.5"/>
-                        <path d="M82 69 Q90 77 98 69" fill="none" stroke="#261A12" stroke-width="3.5" stroke-linecap="round"/>
-                      </g>
-                      <g id="face-fatigued" class="hidden">
-                        <line x1="69" y1="53" x2="82" y2="56" stroke="#261A12" stroke-width="3" stroke-linecap="round"/>
-                        <line x1="111" y1="53" x2="98" y2="56" stroke="#261A12" stroke-width="3" stroke-linecap="round"/>
-                        <circle cx="76" cy="60" r="4" fill="#261A12"/><circle cx="104" cy="60" r="4" fill="#261A12"/>
-                        <path d="M81 73 Q86 69 90 73 Q94 77 99 73" fill="none" stroke="#261A12" stroke-width="3.2" stroke-linecap="round"/>
-                      </g>
-                      <g id="face-critical" class="hidden">
-                        <path d="M70 61 L81 57 L70 53" fill="none" stroke="#261A12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M110 61 L99 57 L110 53" fill="none" stroke="#261A12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <ellipse cx="90" cy="73" rx="8" ry="5" fill="#D94336" stroke="#261A12" stroke-width="2.8"/>
-                      </g>
-                      <g id="face-ko" class="hidden">
-                        <path d="M71 53 L81 63 M81 53 L71 63" stroke="#261A12" stroke-width="3.5" stroke-linecap="round"/>
-                        <path d="M99 53 L109 63 M109 53 L99 63" stroke="#261A12" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle cx="90" cy="74" r="5" fill="#261A12"/>
-                      </g>
-                    </g>
-                  </svg>
-                </div>
-              </div>
-
-              <!-- Knockout Overlay -->
-              <div id="ko-overlay" class="hidden absolute inset-0 z-30 bg-ink/55 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
-                <div class="bg-parchment border-[3px] border-ink rounded-3xl p-4 shadow-storybook max-w-xs w-full">
-                  <div class="text-2xl mb-1">💫</div>
-                  <h3 class="font-display font-bold text-xl text-crimson mb-1">Hero Knocked Out!</h3>
-                  <p class="text-xs text-inkMuted mb-3">Overdue assignments drained your HP! Revive your hero to keep completing quests.</p>
-                  <div class="flex flex-col gap-2">
-                    <button id="btn-revive-gold" type="button" class="storybook-btn w-full py-2 px-3 rounded-xl bg-royalGold font-display font-bold text-xs text-ink">
-                      ✨ Revive Hero (50 Gold)
-                    </button>
-                    <button id="btn-revive-free" type="button" class="storybook-btn w-full py-1.5 px-3 rounded-xl bg-parchmentDeep font-display font-bold text-xs text-ink">
-                      🏕️ Rest at Camp (Free Revive, 50 HP)
-                    </button>
-                  </div>
+            <!-- Knockout Overlay -->
+            <div id="ko-overlay" class="ko-overlay hidden-el">
+              <div class="ko-modal">
+                <div style="font-size:1.6rem; margin-bottom:4px;">💫</div>
+                <h3 style="font-family:'Playfair Display',serif; font-size:1.25rem; color:var(--ss-terracotta); margin:0 0 6px;">Hero Knocked Out!</h3>
+                <p style="font-size:0.78rem; color:var(--ss-muted); margin:0 0 12px;">Overdue assignments drained your HP! Revive your hero to continue completing quests.</p>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button id="btn-revive-gold" type="button" class="rpg-btn gold-btn" style="width:100%;">✨ Revive Hero (50 Gold)</button>
+                  <button id="btn-revive-free" type="button" class="rpg-btn ghost-pill" style="width:100%;">🏕️ Rest at Camp (Free, 50 HP)</button>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- Vitals Panel -->
-            <div class="bg-parchment p-4 border-t-[3px] border-ink space-y-3">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-display font-bold text-sm flex items-center gap-1.5 text-ink">
-                    <span class="text-crimson text-base">♥</span> HERO HEALTH
-                  </span>
-                  <span id="hp-numeric-text" class="font-display font-bold text-sm text-emeraldGrass">100 / 100 HP</span>
-                </div>
-                <div class="w-full h-6 bg-parchmentDeep rounded-2xl border-[3px] border-ink p-1 relative overflow-hidden">
-                  <div id="hp-bar-fill" class="h-full rounded-xl bg-emeraldGrass transition-all duration-300" style="width:100%;"></div>
-                  <div class="pointer-events-none absolute inset-0 flex justify-evenly">
-                    <div class="w-[2px] h-full bg-ink/25"></div>
-                    <div class="w-[2px] h-full bg-ink/25"></div>
-                    <div class="w-[2px] h-full bg-ink/25"></div>
-                  </div>
-                </div>
+          <!-- Vitals Panel: Health Bar & XP -->
+          <div class="vitals-panel">
+            <div>
+              <div class="vital-row-header">
+                <span>♥ HERO HEALTH</span>
+                <span id="hp-numeric-text" style="color:var(--ss-sage);">100 / 100 HP</span>
               </div>
+              <div class="hp-track">
+                <div id="hp-bar-fill" class="hp-fill" style="width:100%;"></div>
+                <div class="hp-ticks"><span></span><span></span><span></span></div>
+              </div>
+            </div>
 
-              <div>
-                <div class="flex items-center justify-between text-xs font-bold text-inkMuted mb-1">
-                  <span>ADVENTURER XP</span>
-                  <span id="xp-numeric-text">0 / 100 XP</span>
-                </div>
-                <div class="w-full h-3 bg-parchmentDeep rounded-full border-2 border-ink overflow-hidden">
-                  <div id="xp-bar-fill" class="h-full bg-plum transition-all duration-300" style="width:0%;"></div>
-                </div>
+            <div>
+              <div class="vital-row-header" style="font-size:0.75rem; color:var(--ss-muted);">
+                <span>ADVENTURER XP</span>
+                <span id="xp-numeric-text">0 / 100 XP</span>
+              </div>
+              <div class="xp-track">
+                <div id="xp-bar-fill" class="xp-fill" style="width:0%;"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (7 cols): Active Assignment Quests & Loot Shop -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex bg-parchmentDeep p-1.5 rounded-2xl border-[3px] border-ink shadow-storybookSm">
-              <button id="tab-quests" type="button" class="px-4 py-1.5 rounded-xl font-display font-bold text-sm bg-royalGold border-2 border-ink text-ink transition">
+        <!-- RIGHT: Active Quests & Loot Shop -->
+        <div class="quest-board-col">
+          <div class="quest-tabs-bar">
+            <div class="tab-group">
+              <button id="tab-quests" type="button" class="tab-pill active">
                 ⚔️ Assignment Quests (<span id="active-count">0</span>)
               </button>
-              <button id="tab-shop" type="button" class="px-4 py-1.5 rounded-xl font-display font-bold text-sm text-inkMuted hover:text-ink transition">
+              <button id="tab-shop" type="button" class="tab-pill">
                 🎒 Loot &amp; Potion Shop
               </button>
             </div>
 
-            <div class="bg-emeraldLight px-3.5 py-1.5 rounded-2xl border-[3px] border-ink font-display font-bold text-xs sm:text-sm text-ink">
+            <div class="rpg-pill" style="background:var(--ss-sage-soft); border-color:#8cbca3;">
               ✓ Completed: <span id="completed-count">0</span>
             </div>
           </div>
 
-          <!-- VIEW 1: LIVE ASSIGNMENT QUEST CARDS (Synced with TiDB Cloud) -->
-          <div id="view-quests" class="space-y-3">
-            <div id="quest-list" class="space-y-3"></div>
+          <!-- View 1: Live Assignment Quests -->
+          <div id="view-quests" style="display:flex; flex-direction:column; gap:12px;">
+            <div id="quest-list" style="display:flex; flex-direction:column; gap:12px;"></div>
 
-            <div id="empty-quests-state" class="hidden storybook-card rounded-[2rem] bg-emeraldLight p-6 text-center space-y-2">
-              <div class="text-3xl">🏆</div>
-              <h3 class="font-display font-bold text-xl text-ink">All Assignment Quests Conquered!</h3>
-              <p class="text-xs sm:text-sm text-ink/85 max-w-md mx-auto">
+            <div id="empty-quests-state" class="hidden-el quest-item-card" style="background:var(--ss-sage-soft); text-align:center; padding:26px;">
+              <div style="font-size:1.8rem; margin-bottom:4px;">🏆</div>
+              <h3 style="font-family:'Playfair Display',serif; margin:0 0 6px; color:var(--ss-espresso);">All Assignment Quests Conquered!</h3>
+              <p style="font-size:0.84rem; color:var(--ss-muted); margin:0;">
                 Your hero is basking in the sunlit meadow. Add a new assignment below to post your next quest!
               </p>
             </div>
           </div>
 
-          <!-- VIEW 2: LOOT & POTION SHOP -->
-          <div id="view-shop" class="hidden">
-            <div class="storybook-card rounded-[2rem] bg-parchment p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h2 class="font-display font-bold text-xl text-ink">Sunlit Guild Outfitter</h2>
-                  <p class="text-xs text-inkMuted">Spend earned Gold on healing potions and permanent hero upgrades!</p>
-                </div>
-                <div class="bg-goldLight px-3 py-1 rounded-xl border-2 border-ink font-display font-bold text-xs">
-                  Your Gold: <span id="shop-gold-readout">80</span> $
-                </div>
+          <!-- View 2: Loot & Potion Shop -->
+          <div id="view-shop" class="hidden-el quest-item-card">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+              <div>
+                <h3 style="font-family:'Playfair Display',serif; margin:0 0 2px; font-size:1.15rem;">Sunlit Guild Outfitter</h3>
+                <p style="font-size:0.78rem; color:var(--ss-muted); margin:0;">Spend earned Gold on healing potions and permanent hero upgrades.</p>
               </div>
-              <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              <span class="rpg-pill gold">Your Gold: <span id="shop-gold-readout">80</span> 🪙</span>
             </div>
+            <div id="shop-items-grid" class="shop-grid"></div>
           </div>
         </div>
       </section>
@@ -451,7 +954,6 @@
       <!-- =========================================================
            SECTION 2: DATABASE CRUD MODULES (SUBJECTS, ASSIGNMENTS, SCHEDULE)
            ========================================================= -->
-      <!-- Subjects -->
       <section class="card" style="margin-bottom:22px;">
         <div class="card-header">
           <span class="card-title">Subjects</span>
@@ -471,7 +973,6 @@
         </div>
       </section>
 
-      <!-- Assignments -->
       <section class="card" style="margin-bottom:22px;">
         <div class="card-header">
           <span class="card-title">Post &amp; Manage Assignments</span>
@@ -501,7 +1002,6 @@
         </div>
       </section>
 
-      <!-- Study Schedule -->
       <section class="card">
         <div class="card-header">
           <span class="card-title">Study Schedule</span>
@@ -523,12 +1023,7 @@
     </main>
   </div>
 
-  <!-- Toast Notification Banner -->
-  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-200">
-    <div id="toast-inner" class="bg-ink text-parchment border-[3px] border-royalGold px-5 py-2.5 rounded-2xl font-display font-bold text-sm shadow-storybook">
-      Quest Completed!
-    </div>
-  </div>
+  <div id="toast-banner" class="rpg-toast">Quest Completed!</div>
 
   <script src="js/app.js"></script>
   <script src="js/academics.js"></script>
